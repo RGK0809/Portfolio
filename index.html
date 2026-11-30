@@ -1,533 +1,405 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ramisetti Karthikeya | Electronics & Instrumentation Engineer</title>
-    <meta name="description" content="Portfolio of Ramisetti Karthikeya – Electronics & Instrumentation Engineer specializing in IoT, Embedded Systems, Signal Processing, and Biomedical Engineering.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Karthikeya Ramisetti | Biomedical Signal Processing &amp; Motion Capture | IISc</title>
+  <meta name="description" content="Karthikeya Ramisetti — Project Assistant at the Indian Institute of Science (IISc). Biomedical signal processing (EMG, EEG, fNIRS), biomechanics and motion capture, AI and embedded systems.">
+  <meta name="theme-color" content="#05060f">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Karthikeya Ramisetti | Biomedical Signal Processing & Motion Capture">
+  <meta property="og:description" content="Project Assistant @ IISc Bangalore — EMG, EEG/fNIRS, OptiTrack motion capture, AI and embedded systems.">
+  <meta property="og:image" content="https://rgk0809.github.io/Portfolio/assets/profile.jpg">
+  <meta property="og:url" content="https://rgk0809.github.io/Portfolio/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060f'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='700' font-size='28' fill='%2322d3ee'%3ERK%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    } }
+  </script>
 </head>
 <body>
+  <!-- 3D background (Three.js) -->
+  <canvas id="webgl" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
 
-    <!-- ═══════ CURSOR GLOW ═══════ -->
-    <div class="cursor-glow" id="cursorGlow"></div>
+  <!-- Loader -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <div class="loader-inner">
+      <div class="loader-logo">RK</div>
+      <div class="loader-bar"><span id="loaderBar"></span></div>
+      <div class="loader-count"><span id="loaderCount">0</span>%</div>
+      <div class="loader-text">calibrating sensors · loading neural field</div>
+    </div>
+  </div>
 
-    <!-- ═══════ SIDE NAV DOTS ═══════ -->
-    <nav class="side-nav" id="sideNav">
-        <a href="#hero" class="side-dot active" data-tooltip="Home"><span></span></a>
-        <a href="#about" class="side-dot" data-tooltip="About"><span></span></a>
-        <a href="#services" class="side-dot" data-tooltip="What I Do"><span></span></a>
-        <a href="#experience" class="side-dot" data-tooltip="Experience"><span></span></a>
-        <a href="#projects" class="side-dot" data-tooltip="Projects"><span></span></a>
-        <a href="#skills" class="side-dot" data-tooltip="Skills"><span></span></a>
-        <a href="#education" class="side-dot" data-tooltip="Education"><span></span></a>
-        <a href="#contact" class="side-dot" data-tooltip="Contact"><span></span></a>
+  <!-- Custom cursor -->
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"></div>
+
+  <!-- Scroll progress -->
+  <div class="progress" aria-hidden="true"><span></span></div>
+
+  <!-- Navigation -->
+  <header class="nav" id="nav">
+    <a href="#hero" class="nav-brand" aria-label="Home">
+      <img src="assets/profile.jpg" alt="" class="nav-avatar">
+      <span>Karthikeya<em>.</em></span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#research">Research</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact" class="nav-cta">Contact</a>
     </nav>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+  </header>
 
-    <!-- ═══════ TOP NAVIGATION ═══════ -->
-    <nav class="navbar" id="navbar">
-        <div class="nav-container">
-            <a href="#hero" class="nav-logo">
-                <span class="logo-bracket">&lt;</span>RK<span class="logo-bracket"> /&gt;</span>
-            </a>
-            <ul class="nav-links" id="navLinks">
-                <li><a href="#about">About</a></li>
-                <li><a href="#experience">Experience</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#contact" class="nav-cta">Hire Me</a></li>
-            </ul>
-            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
-                <span></span><span></span><span></span>
-            </button>
+  <main>
+    <!-- ═════════ HERO ═════════ -->
+    <section class="hero" id="hero" data-scene="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow hero-anim"><span class="pulse-dot"></span> Project Assistant @ IISc Bangalore</p>
+          <h1 class="hero-title" data-split>Karthikeya <span class="grad">Ramisetti</span></h1>
+          <p class="hero-role hero-anim">Biomedical Signal Processing · Biomechanics &amp; Motion Capture · AI</p>
+          <p class="hero-typed hero-anim">I build intelligent systems for <span class="typed" id="typed"></span><span class="caret">|</span></p>
+          <div class="hero-cta hero-anim">
+            <a href="#projects" class="btn btn-primary magnetic"><i class="fas fa-bolt"></i> Explore my work</a>
+            <a href="assets/Karthikeya_Ramisetti_Resume.pdf" class="btn btn-ghost magnetic" download><i class="fas fa-file-arrow-down"></i> Download CV</a>
+          </div>
+          <div class="hero-social hero-anim">
+            <a href="https://github.com/RGK0809" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/karthikeyaramesetti" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="mailto:ramesettikarthikeya@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
+          </div>
         </div>
-    </nav>
-
-    <!-- ═══════════════════════════════════════════════════════
-         SECTION 1 — HERO (Split layout with profile image)
-         ═══════════════════════════════════════════════════════ -->
-    <section class="hero" id="hero">
-        <div class="hero-bg">
-            <div class="hero-orb hero-orb-1"></div>
-            <div class="hero-orb hero-orb-2"></div>
-            <div class="hero-orb hero-orb-3"></div>
-            <div class="hero-grid-bg"></div>
+        <div class="hero-hint hero-anim" aria-hidden="true">
+          <span class="mono">// live neural field — move your cursor</span>
         </div>
-        <div class="hero-inner">
-            <div class="hero-left">
-                <div class="hero-badge animate-slide-right">
-                    <span class="status-dot"></span> Open to Opportunities
-                </div>
-                <h1 class="hero-name animate-slide-right delay-1">
-                    Hi, I'm <span class="gradient-text">Karthikeya</span>
-                </h1>
-                <p class="hero-role animate-slide-right delay-2">
-                    Electronics &amp; Instrumentation Engineer
-                </p>
-                <p class="hero-tagline animate-slide-right delay-3">
-                    I build intelligent systems at the intersection of<br>
-                    <span class="typed-wrapper"><span class="typed-text" id="typedText"></span><span class="cursor">|</span></span>
-                </p>
-                <div class="hero-actions animate-slide-right delay-4">
-                    <a href="#projects" class="btn btn-primary btn-glow">
-                        <i class="fas fa-rocket"></i> View My Work
-                    </a>
-                    <a href="#contact" class="btn btn-outline">
-                        <i class="fas fa-paper-plane"></i> Get In Touch
-                    </a>
-                </div>
-                <div class="hero-socials animate-slide-right delay-5">
-                    <a href="https://github.com/RGK0809" target="_blank"><i class="fab fa-github"></i></a>
-                    <a href="https://www.linkedin.com/in/karthikeya-ramesetti-179abb280" target="_blank"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="mailto:ramesettikarthikeya@gmail.com"><i class="fas fa-envelope"></i></a>
-                </div>
-            </div>
-            <div class="hero-right animate-scale-in delay-2">
-                <div class="profile-frame">
-                    <div class="profile-ring"></div>
-                    <div class="profile-img-wrapper">
-                        <img src="my%20pic.jpg"
-                             alt="Ramisetti Karthikeya"
-                             class="profile-img"
-                             id="profileImg">
-                    </div>
-                    <div class="profile-decoration">
-                        <div class="deco-card deco-card-1"><i class="fas fa-brain"></i><span>fNIRS</span></div>
-                        <div class="deco-card deco-card-2"><i class="fas fa-microchip"></i><span>IoT</span></div>
-                        <div class="deco-card deco-card-3"><i class="fas fa-award"></i><span>IISc</span></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="hero-stats-bar">
-            <div class="stat-chip"><span class="stat-num" data-count="3">0</span><span class="stat-plus">+</span><span class="stat-text">Internships</span></div>
-            <div class="stat-divider"></div>
-            <div class="stat-chip"><span class="stat-num" data-count="5">0</span><span class="stat-plus">+</span><span class="stat-text">Projects</span></div>
-            <div class="stat-divider"></div>
-            <div class="stat-chip"><span class="stat-num" data-count="3000">0</span><span class="stat-plus">+</span><span class="stat-text">Lines of Code</span></div>
-            <div class="stat-divider"></div>
-            <div class="stat-chip"><span class="stat-num" data-count="3">0</span><span class="stat-text">Top Institutes</span></div>
-        </div>
-        <div class="scroll-cue"><div class="scroll-mouse"><div class="scroll-wheel"></div></div><span>Scroll</span></div>
+      </div>
+      <div class="hero-stats container hero-anim">
+        <div class="stat"><b data-count="3">0</b><span>Top research institutes</span></div>
+        <div class="stat"><b data-count="3000" data-suffix="+">0</b><span>Lines in fNIRS pipeline</span></div>
+        <div class="stat"><b data-count="9.45" data-decimals="2">0</b><span>B.Tech GPA / 10</span></div>
+        <div class="stat"><b data-count="1">0</b><span>Conference publication</span></div>
+      </div>
+      <a href="#about" class="scroll-cue" aria-label="Scroll down"><span></span></a>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════
-         SECTION 2 — ABOUT
-         ═══════════════════════════════════════════════════════ -->
-    <section class="section section-about" id="about">
-        <div class="section-bg-accent"></div>
-        <div class="container">
-            <div class="section-label"><span>01</span> About Me</div>
-            <div class="about-layout">
-                <div class="about-visual">
-                    <div class="terminal-window">
-                        <div class="terminal-bar">
-                            <span class="t-dot t-red"></span><span class="t-dot t-yellow"></span><span class="t-dot t-green"></span>
-                            <span class="t-title">~/karthikeya</span>
-                        </div>
-                        <div class="terminal-body">
-                            <div class="t-line"><span class="t-prompt">$</span> whoami</div>
-                            <div class="t-output">Ramisetti Karthikeya</div>
-                            <div class="t-line"><span class="t-prompt">$</span> cat skills.txt</div>
-                            <div class="t-output">IoT · Embedded · Signal Processing · Automation</div>
-                            <div class="t-line"><span class="t-prompt">$</span> cat institutes.txt</div>
-                            <div class="t-output">IISc Bangalore · IIT Bhubaneswar · NIT Warangal</div>
-                            <div class="t-line"><span class="t-prompt">$</span> cat current.txt</div>
-                            <div class="t-output highlight">fNIRS Brain Pipeline (3000+ LOC)</div>
-                            <div class="t-line"><span class="t-prompt">$</span> <span class="t-cursor">_</span></div>
-                        </div>
-                    </div>
-                </div>
-                <div class="about-content">
-                    <h2>I turn <span class="gradient-text">complex hardware</span> into <span class="gradient-text">intelligent systems</span></h2>
-                    <p class="about-lead">I'm an Electronics & Instrumentation Engineer with a passion for bridging physical sensors and smart software.</p>
-                    <p>From designing <strong>IoT prototypes at IIT Bhubaneswar</strong> to programming <strong>industrial PLCs at NIT Warangal</strong>, and now working on <strong>advanced engineering research at IISc Bangalore</strong> — I bring hands-on experience from India's top research institutions.</p>
-                    <p>My latest work is a <strong>3000+ line Python pipeline</strong> that extracts brain hemodynamic signals from a consumer headband using the Modified Beer-Lambert Law, making neuroscience research accessible.</p>
-                    <div class="about-tags">
-                        <span><i class="fas fa-microchip"></i> IoT & Embedded</span>
-                        <span><i class="fas fa-brain"></i> Biomedical Engineering</span>
-                        <span><i class="fas fa-industry"></i> Industrial Automation</span>
-                        <span><i class="fas fa-wave-square"></i> Signal Processing</span>
-                        <span><i class="fas fa-code"></i> Python & C/C++</span>
-                        <span><i class="fas fa-flask"></i> Research</span>
-                    </div>
-                </div>
-            </div>
+    <!-- ═════════ ABOUT ═════════ -->
+    <section class="section about" id="about" data-scene="about">
+      <div class="container about-grid">
+        <div class="photo-wrap" data-reveal>
+          <div class="photo-card tilt">
+            <div class="photo-border"></div>
+            <img src="assets/profile.jpg" alt="Portrait of Karthikeya Ramisetti" class="photo" width="400" height="400">
+            <div class="photo-glare"></div>
+            <div class="photo-tag t1"><i class="fas fa-wave-square"></i> EMG</div>
+            <div class="photo-tag t2"><i class="fas fa-person-walking"></i> Motion Capture</div>
+            <div class="photo-tag t3"><i class="fas fa-brain"></i> EEG / fNIRS</div>
+          </div>
         </div>
+        <div class="about-copy">
+          <p class="label mono" data-reveal>01 — About</p>
+          <h2 class="h2" data-split>Turning <span class="grad">human signals</span> into insight.</h2>
+          <p class="lead" data-reveal>I'm an Electronics &amp; Instrumentation Engineer (B.Tech, GPA 9.45/10) working where sensors, signal processing and AI meet the human body.</p>
+          <p data-reveal>At the <strong>Indian Institute of Science (IISc), Bengaluru</strong>, I record and analyse muscle activity with a <strong>Delsys EMG</strong> system and process <strong>OptiTrack 3D motion-capture</strong> data for biomechanics research. Before this, I built a 3,000+ line Python pipeline that extracts brain haemodynamic signals (fNIRS) from a consumer EEG headband, designed IoT prototypes at <strong>IIT Bhubaneswar</strong> and programmed industrial PLCs at <strong>NIT Warangal</strong>.</p>
+          <div class="now-card" data-reveal>
+            <div class="now-head"><span class="pulse-dot"></span> Currently</div>
+            <h3>Project Assistant — Biomechanics, EMG &amp; AI Research</h3>
+            <p>CINT Lab, Dept. of Aerospace Engineering, IISc Bangalore · under Dr. S. N. Omkar</p>
+          </div>
+          <ul class="facts" data-stagger>
+            <li><i class="fas fa-location-dot"></i> Bengaluru, India</li>
+            <li><i class="fas fa-graduation-cap"></i> B.Tech, E&amp;I · GPA 9.45</li>
+            <li><i class="fas fa-book-open"></i> Published · IIChE-CHemCon 2025</li>
+            <li><i class="fab fa-google"></i> Google AI Professional Certificate</li>
+          </ul>
+        </div>
+      </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════
-         SECTION 3 — WHAT I DO
-         ═══════════════════════════════════════════════════════ -->
-    <section class="section section-services" id="services">
-        <div class="container">
-            <div class="section-label"><span>02</span> What I Do</div>
-            <h2 class="section-heading">Expertise Across <span class="gradient-text">Multiple Domains</span></h2>
-            <div class="services-grid">
-                <div class="service-card" data-color="#6c63ff">
-                    <div class="service-number">01</div>
-                    <div class="service-icon"><i class="fas fa-microchip"></i></div>
-                    <h3>IoT & Embedded Systems</h3>
-                    <p>ESP32/ESP8266 smart automation, multi-sensor integration, MQTT cloud connectivity, real-time dashboards.</p>
-                    <div class="service-stack"><span>ESP32</span><span>Arduino</span><span>MQTT</span><span>Blynk</span></div>
-                </div>
-                <div class="service-card" data-color="#00d4aa">
-                    <div class="service-number">02</div>
-                    <div class="service-icon"><i class="fas fa-brain"></i></div>
-                    <h3>Biomedical Signal Processing</h3>
-                    <p>fNIRS analysis, hemodynamic extraction, wavelet denoising, motion correction, brain-computer interfaces.</p>
-                    <div class="service-stack"><span>Python</span><span>SciPy</span><span>fNIRS</span><span>MBLL</span></div>
-                </div>
-                <div class="service-card" data-color="#ff6b6b">
-                    <div class="service-number">03</div>
-                    <div class="service-icon"><i class="fas fa-industry"></i></div>
-                    <h3>Industrial Automation</h3>
-                    <p>PLC ladder logic, SCADA systems, relay-based switching, process control, protection circuit design.</p>
-                    <div class="service-stack"><span>Siemens PLC</span><span>SCADA</span><span>Relay Design</span></div>
-                </div>
-                <div class="service-card" data-color="#ffd700">
-                    <div class="service-number">04</div>
-                    <div class="service-icon"><i class="fas fa-satellite-dish"></i></div>
-                    <h3>Sensor Networks & DAQ</h3>
-                    <p>Multi-sensor data acquisition, temperature/motion/light sensing, cloud IoT platforms, real-time visualization.</p>
-                    <div class="service-stack"><span>DHT11</span><span>PIR</span><span>LDR</span><span>ADC</span></div>
-                </div>
-            </div>
+    <!-- ═════════ EXPERTISE ═════════ -->
+    <section class="section expertise" id="expertise" data-scene="expertise">
+      <div class="container">
+        <p class="label mono" data-reveal>02 — What I do</p>
+        <h2 class="h2" data-split>Where hardware meets <span class="grad">intelligence</span></h2>
+        <div class="cards4" data-stagger>
+          <article class="xcard tilt" style="--c:#22d3ee">
+            <div class="xicon"><i class="fas fa-wave-square"></i></div>
+            <h3>Biomedical Signal Processing</h3>
+            <p>EMG, EEG and fNIRS acquisition and analysis — filtering, ICA and wavelet artifact rejection, feature extraction.</p>
+            <div class="chips"><span>Delsys EMG</span><span>MNE-Python</span><span>SciPy</span></div>
+          </article>
+          <article class="xcard tilt" style="--c:#a78bfa">
+            <div class="xicon"><i class="fas fa-person-running"></i></div>
+            <h3>Biomechanics &amp; Motion Capture</h3>
+            <p>OptiTrack calibration, marker sets, skeleton tracking, gap filling, gait events and joint kinematics.</p>
+            <div class="chips"><span>OptiTrack Motive</span><span>Mokka</span><span>C3D</span></div>
+          </article>
+          <article class="xcard tilt" style="--c:#2dd4bf">
+            <div class="xicon"><i class="fas fa-microchip"></i></div>
+            <h3>AI &amp; Computer Vision</h3>
+            <p>Machine-learning and computer-vision models with analysis tooling that turns raw experimental data into results.</p>
+            <div class="chips"><span>Python</span><span>OpenCV</span><span>ML</span></div>
+          </article>
+          <article class="xcard tilt" style="--c:#fbbf24">
+            <div class="xicon"><i class="fas fa-industry"></i></div>
+            <h3>Embedded, IoT &amp; Automation</h3>
+            <p>ESP32 sensor networks with real-time cloud dashboards, Siemens PLC ladder logic, SCADA and PCB design.</p>
+            <div class="chips"><span>ESP32</span><span>MQTT</span><span>TIA Portal</span></div>
+          </article>
         </div>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>EMG</span><span>EEG</span><span>fNIRS</span><span>OptiTrack</span><span>Gait Analysis</span><span>Python</span><span>MATLAB</span><span>Computer Vision</span><span>ESP32</span><span>PLC &amp; SCADA</span><span>PCB Design</span><span>Biomechanics</span>
+          <span>EMG</span><span>EEG</span><span>fNIRS</span><span>OptiTrack</span><span>Gait Analysis</span><span>Python</span><span>MATLAB</span><span>Computer Vision</span><span>ESP32</span><span>PLC &amp; SCADA</span><span>PCB Design</span><span>Biomechanics</span>
+        </div>
+      </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════
-         SECTION 4 — EXPERIENCE  (Vertical Timeline)
-         ═══════════════════════════════════════════════════════ -->
-    <section class="section section-experience" id="experience">
-        <div class="section-bg-pattern"></div>
-        <div class="container">
-            <div class="section-label"><span>03</span> Experience</div>
-            <h2 class="section-heading">Research at <span class="gradient-text">India's Best</span></h2>
-            <p class="exp-subtitle">Trained at India's top 3 research institutions — IISc, IIT & NIT</p>
+    <!-- ═════════ EXPERIENCE ═════════ -->
+    <section class="section experience" id="experience" data-scene="experience">
+      <div class="container">
+        <div class="exp-col">
+          <p class="label mono" data-reveal>03 — Experience</p>
+          <h2 class="h2" data-split>Research at <span class="grad">India's best</span></h2>
+          <p class="sub" data-reveal>IISc Bangalore · IIT Bhubaneswar · NIT Warangal</p>
 
-            <div class="timeline">
-                <div class="timeline-line"><div class="timeline-glow"></div></div>
+          <div class="timeline">
+            <div class="tl-rail"><span class="tl-progress"></span></div>
 
-                <!-- ── IISc Bangalore ── -->
-                <div class="timeline-item tl-left" style="--tl-color: #6c63ff;">
-                    <div class="tl-node">
-                        <div class="tl-node-ring"></div>
-                        <div class="tl-node-dot"></div>
-                    </div>
-                    <div class="tl-content">
-                        <div class="tl-card">
-                            <div class="tl-card-glow"></div>
-                            <div class="tl-header">
-                                <div class="tl-badge tl-badge-current"><i class="fas fa-circle"></i> Current</div>
-                                <div class="tl-date"><i class="fas fa-calendar-alt"></i> 2025 – Present</div>
-                            </div>
-                            <div class="tl-icon-row">
-                                <div class="tl-icon"><i class="fas fa-flask"></i></div>
-                                <div class="tl-rank">#1 Research Institute in India</div>
-                            </div>
-                            <h3>Project Engineering Intern</h3>
-                            <h4><i class="fas fa-university"></i> Indian Institute of Science (IISc), Bangalore</h4>
-                            <ul>
-                                <li>Advanced project engineering research at India's #1 research institution</li>
-                                <li>Cutting-edge projects combining instrumentation and computational methods</li>
-                                <li>Working on signal processing pipelines with real-world applications</li>
-                            </ul>
-                            <div class="tl-highlights">
-                                <div class="tl-hl"><i class="fas fa-trophy"></i><span>IISc Bangalore</span></div>
-                                <div class="tl-hl"><i class="fas fa-star"></i><span>Ongoing Research</span></div>
-                            </div>
-                            <div class="tl-tags"><span>Research</span><span>Engineering</span><span>Signal Processing</span><span>IISc</span></div>
-                        </div>
-                    </div>
-                </div>
+            <article class="tl-item" data-reveal style="--c:#22d3ee">
+              <div class="tl-node"></div>
+              <div class="tl-card glass">
+                <div class="tl-top"><span class="badge-live"><span class="pulse-dot"></span> Current</span><span class="tl-date">May 2026 – Present</span></div>
+                <h3>Project Assistant — Biomechanics, EMG &amp; AI Research</h3>
+                <h4>Indian Institute of Science (IISc), Bengaluru · CINT Lab, Aerospace Engineering</h4>
+                <ul>
+                  <li>Record muscle activity with a <strong>Delsys EMG</strong> system and develop signal-processing algorithms to characterise muscle activation patterns.</li>
+                  <li>Capture and process 3D motion with <strong>OptiTrack</strong> cameras and Motive, interpolating marker-trajectory gaps for movement analysis.</li>
+                  <li>Build AI / computer-vision models and research analysis tooling under Dr. S. N. Omkar.</li>
+                </ul>
+                <div class="chips"><span>Delsys EMG</span><span>OptiTrack</span><span>Motive</span><span>AI</span></div>
+              </div>
+            </article>
 
-                <!-- ── IIT Bhubaneswar ── -->
-                <div class="timeline-item tl-right" style="--tl-color: #00d4aa;">
-                    <div class="tl-node">
-                        <div class="tl-node-ring"></div>
-                        <div class="tl-node-dot"></div>
-                    </div>
-                    <div class="tl-content">
-                        <div class="tl-card">
-                            <div class="tl-card-glow"></div>
-                            <div class="tl-header">
-                                <div class="tl-date"><i class="fas fa-calendar-alt"></i> May – Jul 2025</div>
-                            </div>
-                            <div class="tl-icon-row">
-                                <div class="tl-icon"><i class="fas fa-robot"></i></div>
-                                <div class="tl-rank">Top IIT — AI & IoT Lab</div>
-                            </div>
-                            <h3>Research Intern — AI, IoT & Automation</h3>
-                            <h4><i class="fas fa-university"></i> IIT Bhubaneswar, Odisha</h4>
-                            <ul>
-                                <li>Designed <strong>3+ IoT prototypes</strong> using ESP8266/ESP32</li>
-                                <li>Integrated sensors with cloud via <strong>MQTT/Blynk</strong></li>
-                                <li>Achieved <strong>sub-2s latency</strong> real-time monitoring</li>
-                                <li>Reduced manual intervention by <strong>60%</strong></li>
-                            </ul>
-                            <div class="tl-highlights">
-                                <div class="tl-hl"><i class="fas fa-bolt"></i><span>Sub-2s Latency</span></div>
-                                <div class="tl-hl"><i class="fas fa-chart-line"></i><span>60% Efficiency Gain</span></div>
-                            </div>
-                            <div class="tl-tags"><span>ESP32</span><span>IoT</span><span>MQTT</span><span>Blynk</span><span>AI</span></div>
-                        </div>
-                    </div>
-                </div>
+            <article class="tl-item" data-reveal style="--c:#a78bfa">
+              <div class="tl-node"></div>
+              <div class="tl-card glass">
+                <div class="tl-top"><span class="tl-date">Dec 2025 – Mar 2026</span></div>
+                <h3>Project Engineering Intern — Biosignal Instrumentation &amp; Human Motion Analysis</h3>
+                <h4>Indian Institute of Science (IISc), Bengaluru</h4>
+                <ul>
+                  <li>Engineered a <strong>3,000+ line Python fNIRS pipeline</strong> for Muse S (Athena) — ICA/wavelet artifact rejection, Modified Beer-Lambert Law, HbO/HbR estimation.</li>
+                  <li>Calibrated a multi-camera OptiTrack system, built skeleton models and extracted joint kinematics and gait parameters in Mokka.</li>
+                  <li>Cut embedded timelines by ~25% and designed biosignal-conditioning PCB schematics.</li>
+                </ul>
+                <div class="chips"><span>EEG / fNIRS</span><span>MNE-Python</span><span>Mokka</span><span>C3D</span></div>
+              </div>
+            </article>
 
-                <!-- ── NIT Warangal ── -->
-                <div class="timeline-item tl-left" style="--tl-color: #ff6b6b;">
-                    <div class="tl-node">
-                        <div class="tl-node-ring"></div>
-                        <div class="tl-node-dot"></div>
-                    </div>
-                    <div class="tl-content">
-                        <div class="tl-card">
-                            <div class="tl-card-glow"></div>
-                            <div class="tl-header">
-                                <div class="tl-date"><i class="fas fa-calendar-alt"></i> May – Jun 2024</div>
-                            </div>
-                            <div class="tl-icon-row">
-                                <div class="tl-icon"><i class="fas fa-cogs"></i></div>
-                                <div class="tl-rank">Premier NIT — Industrial Automation</div>
-                            </div>
-                            <h3>Research Intern — Automation & Control</h3>
-                            <h4><i class="fas fa-university"></i> NIT Warangal (CCPD), Telangana</h4>
-                            <ul>
-                                <li>Programmed <strong>5+ PLC ladder logic sequences</strong></li>
-                                <li>Designed relay circuits with <strong>overcurrent protection</strong></li>
-                                <li>Certified proficiency in PLC & power circuit design</li>
-                                <li>SCADA system configuration and process monitoring</li>
-                            </ul>
-                            <div class="tl-highlights">
-                                <div class="tl-hl"><i class="fas fa-certificate"></i><span>PLC Certified</span></div>
-                                <div class="tl-hl"><i class="fas fa-shield-alt"></i><span>Safety Design</span></div>
-                            </div>
-                            <div class="tl-tags"><span>PLC</span><span>Ladder Logic</span><span>SCADA</span><span>Relay</span><span>Control</span></div>
-                        </div>
-                    </div>
-                </div>
+            <article class="tl-item" data-reveal style="--c:#2dd4bf">
+              <div class="tl-node"></div>
+              <div class="tl-card glass">
+                <div class="tl-top"><span class="tl-date">May 2025 – Jul 2025</span></div>
+                <h3>Research Intern — AI, IoT &amp; Industrial Automation</h3>
+                <h4>IIT Bhubaneswar · School of Electrical Sciences</h4>
+                <ul>
+                  <li>Built <strong>3+ ESP32/ESP8266 IoT prototypes</strong> with real-time MQTT/Blynk dashboards at <strong>sub-2 s latency</strong>, cutting manual monitoring by <strong>60%</strong>.</li>
+                  <li>Cut Siemens S7-1200 PLC debugging time by <strong>30%</strong>; authored 2 reports on AI-assisted anomaly detection.</li>
+                </ul>
+                <div class="chips"><span>ESP32</span><span>MQTT</span><span>Blynk</span><span>TIA Portal</span></div>
+              </div>
+            </article>
 
-            </div>
+            <article class="tl-item" data-reveal style="--c:#fbbf24">
+              <div class="tl-node"></div>
+              <div class="tl-card glass">
+                <div class="tl-top"><span class="tl-date">May 2024 – Jun 2024</span></div>
+                <h3>Research Intern — Automation &amp; Control Systems</h3>
+                <h4>NIT Warangal · CCPD</h4>
+                <ul>
+                  <li>Validated <strong>5+ Siemens PLC ladder-logic sequences</strong> with interlock and emergency-stop logic (IEC 61131-3).</li>
+                  <li>Configured SCADA HMI screens with alarms and trend logging; designed protected relay power circuits.</li>
+                </ul>
+                <div class="chips"><span>Siemens PLC</span><span>STEP 7</span><span>SCADA</span></div>
+              </div>
+            </article>
+
+            <article class="tl-item" data-reveal style="--c:#f472b6">
+              <div class="tl-node"></div>
+              <div class="tl-card glass">
+                <div class="tl-top"><span class="tl-date">Oct 2022 – Apr 2023</span></div>
+                <h3>Production Intern</h3>
+                <h4>Lumirise Private Limited, Andhra Pradesh</h4>
+                <ul><li>Supported manufacturing operations and quality testing over 7 months.</li></ul>
+              </div>
+            </article>
+          </div>
         </div>
+      </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════
-         SECTION 5 — PROJECTS (Bento grid)
-         ═══════════════════════════════════════════════════════ -->
-    <section class="section section-projects" id="projects">
-        <div class="container">
-            <div class="section-label"><span>04</span> Projects</div>
-            <h2 class="section-heading">Things I've <span class="gradient-text">Built</span></h2>
-            <div class="bento-grid">
-                <div class="bento-card bento-featured">
-                    <div class="bento-glow"></div>
-                    <div class="bento-badge"><i class="fas fa-star"></i> Featured</div>
-                    <div class="bento-top">
-                        <div class="bento-icon"><i class="fas fa-brain"></i></div>
-                        <a href="https://github.com/RGK0809" target="_blank" class="bento-link"><i class="fab fa-github"></i></a>
-                    </div>
-                    <h3>fNIRS Brain Hemodynamic Analysis Pipeline</h3>
-                    <p>A comprehensive <strong>3000+ line Python pipeline</strong> extracting hemoglobin data from Muse S headband. MBLL, TDDR, wavelet denoising, bootstrap CI.</p>
-                    <div class="bento-metrics">
-                        <div class="bm"><div class="bm-val">3000+</div><div class="bm-label">Lines</div></div>
-                        <div class="bm"><div class="bm-val">92</div><div class="bm-label">Quality</div></div>
-                        <div class="bm"><div class="bm-val">10+</div><div class="bm-label">Sessions</div></div>
-                    </div>
-                    <div class="bento-tech"><span>Python</span><span>NumPy</span><span>SciPy</span><span>Pandas</span><span>Matplotlib</span><span>MBLL</span><span>Wavelet</span></div>
-                </div>
-                <div class="bento-card">
-                    <div class="bento-top">
-                        <div class="bento-icon" style="--bento-color: #00d4aa;"><i class="fas fa-home"></i></div>
-                        <a href="https://github.com/RGK0809" target="_blank" class="bento-link"><i class="fab fa-github"></i></a>
-                    </div>
-                    <h3>IoT Smart Home Automation</h3>
-                    <p>Full-stack IoT with 4 sensor types, ESP32, real-time cloud dashboard, <strong>sub-2s latency</strong>.</p>
-                    <div class="bento-tech"><span>ESP32</span><span>MQTT</span><span>Blynk</span><span>C++</span></div>
-                </div>
-                <div class="bento-card">
-                    <div class="bento-top">
-                        <div class="bento-icon" style="--bento-color: #ff6b6b;"><i class="fas fa-industry"></i></div>
-                        <a href="https://github.com/RGK0809" target="_blank" class="bento-link"><i class="fab fa-github"></i></a>
-                    </div>
-                    <h3>PLC Industrial Automation</h3>
-                    <p>5+ ladder logic sequences, Siemens PLCs, relay-based switching with <strong>overcurrent protection</strong>.</p>
-                    <div class="bento-tech"><span>Siemens PLC</span><span>Ladder Logic</span><span>SCADA</span></div>
-                </div>
-                <div class="bento-card">
-                    <div class="bento-top">
-                        <div class="bento-icon" style="--bento-color: #ffd700;"><i class="fas fa-microchip"></i></div>
-                        <a href="https://github.com/RGK0809" target="_blank" class="bento-link"><i class="fab fa-github"></i></a>
-                    </div>
-                    <h3>Multi-Sensor DAQ System</h3>
-                    <p>Data acquisition with DHT11, PIR, LDR, current/voltage sensors. <strong>Cloud visualization</strong>.</p>
-                    <div class="bento-tech"><span>ESP8266</span><span>Arduino</span><span>Sensors</span><span>Cloud</span></div>
-                </div>
+    <!-- ═════════ PROJECTS ═════════ -->
+    <section class="section projects" id="projects" data-scene="projects">
+      <div class="container">
+        <p class="label mono" data-reveal>04 — Projects</p>
+        <h2 class="h2" data-split>Things I've <span class="grad">built</span></h2>
+        <div class="bento" data-stagger>
+          <article class="pcard featured tilt" style="--c:#a78bfa">
+            <div class="pcard-top"><span class="pill"><i class="fas fa-star"></i> Featured</span><a href="https://github.com/RGK0809" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a></div>
+            <h3>fNIRS Brain Haemodynamic Pipeline</h3>
+            <p>A 3,000+ line Python pipeline that extracts oxy- and deoxy-haemoglobin (HbO/HbR) signals from the Muse S (Athena) headband — bandpass filtering, wavelet/ICA motion-artifact rejection, TDDR and the Modified Beer-Lambert Law, validated for SNR and channel consistency.</p>
+            <div class="metrics">
+              <div><b>3,000+</b><span>lines of Python</span></div>
+              <div><b>40+</b><span>papers reviewed</span></div>
+              <div><b>2026</b><span>paper in prep</span></div>
             </div>
+            <div class="chips"><span>Python</span><span>MNE-Python</span><span>NumPy</span><span>SciPy</span><span>ICA</span><span>Wavelets</span></div>
+          </article>
+          <article class="pcard tilt" style="--c:#22d3ee">
+            <div class="pcard-top"><span class="picon"><i class="fas fa-person-walking"></i></span><span class="pill pill-soft">IISc · 2025–26</span></div>
+            <h3>Human Motion Analysis</h3>
+            <p>Optical motion capture with OptiTrack Motive: calibration, marker sets, skeleton models, gap filling, C3D export and gait-event annotation in Mokka.</p>
+            <div class="chips"><span>OptiTrack</span><span>Mokka</span><span>Gait</span></div>
+          </article>
+          <article class="pcard tilt" style="--c:#2dd4bf">
+            <div class="pcard-top"><span class="picon"><i class="fas fa-wave-square"></i></span><span class="pill pill-soft">IISc · Ongoing</span></div>
+            <h3>EMG Muscle Activation Analysis</h3>
+            <p>Recording muscle activity with a Delsys EMG system and developing signal-processing algorithms to characterise muscle activation patterns.</p>
+            <div class="chips"><span>Delsys EMG</span><span>Signal Processing</span></div>
+          </article>
+          <article class="pcard tilt" style="--c:#fbbf24">
+            <div class="pcard-top"><span class="picon"><i class="fas fa-house-signal"></i></span><span class="pill pill-soft">IIT BBSR · 2025</span></div>
+            <h3>IoT Smart Home Automation</h3>
+            <p>ESP32 with temperature, motion, light and power sensors streaming to cloud dashboards at sub-2-second latency, with OTA updates.</p>
+            <div class="chips"><span>ESP32</span><span>MQTT</span><span>Blynk</span></div>
+          </article>
+          <article class="pcard tilt" style="--c:#f472b6">
+            <div class="pcard-top"><span class="picon"><i class="fas fa-gears"></i></span><span class="pill pill-soft">NIT W · 2024</span></div>
+            <h3>PLC Automation &amp; SCADA HMI</h3>
+            <p>Siemens S7-1200 ladder logic with interlocks and emergency stops, plus SCADA HMI screens with alarms and trend logging.</p>
+            <div class="chips"><span>Siemens S7</span><span>TIA Portal</span><span>WinCC</span></div>
+          </article>
         </div>
+      </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════
-         SECTION 6 — SKILLS
-         ═══════════════════════════════════════════════════════ -->
-    <section class="section section-skills" id="skills">
-        <div class="section-bg-mesh"></div>
-        <div class="container">
-            <div class="section-label"><span>05</span> Skills</div>
-            <h2 class="section-heading">Technical <span class="gradient-text">Arsenal</span></h2>
-            <div class="skills-showcase">
-                <div class="skills-col">
-                    <div class="skill-group">
-                        <div class="skill-group-header"><i class="fas fa-code"></i><h3>Programming</h3></div>
-                        <div class="skill-row"><span class="skill-label">Python</span><div class="skill-track"><div class="skill-progress" data-width="85"></div></div><span class="skill-pct">85%</span></div>
-                        <div class="skill-row"><span class="skill-label">Embedded C/C++</span><div class="skill-track"><div class="skill-progress" data-width="80"></div></div><span class="skill-pct">80%</span></div>
-                        <div class="skill-row"><span class="skill-label">MATLAB</span><div class="skill-track"><div class="skill-progress" data-width="70"></div></div><span class="skill-pct">70%</span></div>
-                        <div class="skill-row"><span class="skill-label">PLC Ladder Logic</span><div class="skill-track"><div class="skill-progress" data-width="75"></div></div><span class="skill-pct">75%</span></div>
-                    </div>
-                    <div class="skill-group">
-                        <div class="skill-group-header"><i class="fas fa-wave-square"></i><h3>Signal Processing</h3></div>
-                        <div class="skill-row"><span class="skill-label">fNIRS Analysis</span><div class="skill-track"><div class="skill-progress" data-width="85" style="--bar-color: #00d4aa;"></div></div><span class="skill-pct">85%</span></div>
-                        <div class="skill-row"><span class="skill-label">NumPy / SciPy</span><div class="skill-track"><div class="skill-progress" data-width="85" style="--bar-color: #00d4aa;"></div></div><span class="skill-pct">85%</span></div>
-                        <div class="skill-row"><span class="skill-label">Pandas / Matplotlib</span><div class="skill-track"><div class="skill-progress" data-width="80" style="--bar-color: #00d4aa;"></div></div><span class="skill-pct">80%</span></div>
-                        <div class="skill-row"><span class="skill-label">Wavelet / Filters</span><div class="skill-track"><div class="skill-progress" data-width="75" style="--bar-color: #00d4aa;"></div></div><span class="skill-pct">75%</span></div>
-                    </div>
-                </div>
-                <div class="skills-col">
-                    <div class="skill-group">
-                        <div class="skill-group-header"><i class="fas fa-microchip"></i><h3>IoT & Embedded</h3></div>
-                        <div class="skill-row"><span class="skill-label">ESP32 / ESP8266</span><div class="skill-track"><div class="skill-progress" data-width="90" style="--bar-color: #ff6b6b;"></div></div><span class="skill-pct">90%</span></div>
-                        <div class="skill-row"><span class="skill-label">Arduino</span><div class="skill-track"><div class="skill-progress" data-width="85" style="--bar-color: #ff6b6b;"></div></div><span class="skill-pct">85%</span></div>
-                        <div class="skill-row"><span class="skill-label">MQTT / Blynk</span><div class="skill-track"><div class="skill-progress" data-width="80" style="--bar-color: #ff6b6b;"></div></div><span class="skill-pct">80%</span></div>
-                        <div class="skill-row"><span class="skill-label">Sensor Interfacing</span><div class="skill-track"><div class="skill-progress" data-width="90" style="--bar-color: #ff6b6b;"></div></div><span class="skill-pct">90%</span></div>
-                    </div>
-                    <div class="skill-group">
-                        <div class="skill-group-header"><i class="fas fa-industry"></i><h3>Instrumentation</h3></div>
-                        <div class="skill-row"><span class="skill-label">PLC (Siemens)</span><div class="skill-track"><div class="skill-progress" data-width="75" style="--bar-color: #ffd700;"></div></div><span class="skill-pct">75%</span></div>
-                        <div class="skill-row"><span class="skill-label">SCADA Basics</span><div class="skill-track"><div class="skill-progress" data-width="65" style="--bar-color: #ffd700;"></div></div><span class="skill-pct">65%</span></div>
-                        <div class="skill-row"><span class="skill-label">Process Control</span><div class="skill-track"><div class="skill-progress" data-width="70" style="--bar-color: #ffd700;"></div></div><span class="skill-pct">70%</span></div>
-                        <div class="skill-row"><span class="skill-label">Circuit Design</span><div class="skill-track"><div class="skill-progress" data-width="80" style="--bar-color: #ffd700;"></div></div><span class="skill-pct">80%</span></div>
-                    </div>
-                </div>
-            </div>
+    <!-- ═════════ RESEARCH ═════════ -->
+    <section class="section research" id="research" data-scene="research">
+      <div class="container">
+        <p class="label mono" data-reveal>05 — Research</p>
+        <h2 class="h2" data-split>Publications &amp; <span class="grad">papers</span></h2>
+        <div class="pubs" data-stagger>
+          <article class="pub glass">
+            <span class="pub-status ok"><i class="fas fa-circle-check"></i> Published · Dec 2025</span>
+            <h3>Real-Time Control of Spherical Tank Using Traditional Control Methods</h3>
+            <p>IIChE-CHemCon 2025, NIT Jalandhar. Benchmarked PID, P-only and classical controllers for nonlinear tank-level control.</p>
+          </article>
+          <article class="pub glass">
+            <span class="pub-status prep"><i class="fas fa-pen-nib"></i> In preparation · 2026</span>
+            <h3>fNIRS Signal Extraction from Muse S EEG: A Python Pipeline Approach</h3>
+            <p>Beer-Lambert transform, HbO/HbR estimation, ICA/wavelet artifact rejection and SNR validation for consumer-grade EEG-based fNIRS.</p>
+          </article>
         </div>
+      </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════
-         SECTION 7 — EDUCATION
-         ═══════════════════════════════════════════════════════ -->
-    <section class="section section-education" id="education">
-        <div class="container">
-            <div class="section-label"><span>06</span> Education</div>
-            <h2 class="section-heading">Education & <span class="gradient-text">Certifications</span></h2>
-            <div class="edu-main">
-                <div class="edu-degree">
-                    <div class="edu-icon"><i class="fas fa-graduation-cap"></i></div>
-                    <div>
-                        <h3>B.Tech — Electronics & Instrumentation Engineering</h3>
-                        <h4>Adikavi Nannaya University</h4>
-                        <p>Graduating 2026</p>
-                    </div>
-                </div>
-            </div>
-            <div class="certs-row">
-                <div class="cert-item">
-                    <div class="cert-icon"><i class="fas fa-medal"></i></div>
-                    <h4>Project Engineering Internship</h4>
-                    <p>IISc Bangalore</p>
-                    <span>2025 – Present</span>
-                </div>
-                <div class="cert-item">
-                    <div class="cert-icon"><i class="fas fa-medal"></i></div>
-                    <h4>Research Internship Certificate</h4>
-                    <p>IIT Bhubaneswar</p>
-                    <span>2025</span>
-                </div>
-                <div class="cert-item">
-                    <div class="cert-icon"><i class="fas fa-medal"></i></div>
-                    <h4>Research Internship Certificate</h4>
-                    <p>NIT Warangal / CCPD</p>
-                    <span>2024</span>
-                </div>
-            </div>
+    <!-- ═════════ SKILLS ═════════ -->
+    <section class="section skills" id="skills" data-scene="skills">
+      <div class="container skills-grid">
+        <div>
+          <p class="label mono" data-reveal>06 — Skills</p>
+          <h2 class="h2" data-split>Technical <span class="grad">toolkit</span></h2>
+          <div class="skill-groups" data-stagger>
+            <div class="sg"><h3><i class="fas fa-code"></i> Programming</h3><div class="chips"><span>Python</span><span>MATLAB / Simulink</span><span>Embedded C/C++</span><span>SQL</span><span>Git</span></div></div>
+            <div class="sg"><h3><i class="fas fa-wave-square"></i> Signal Processing</h3><div class="chips"><span>EMG</span><span>EEG</span><span>fNIRS</span><span>ICA</span><span>Wavelet denoising</span><span>Filter design</span><span>Feature extraction</span></div></div>
+            <div class="sg"><h3><i class="fas fa-person-running"></i> Motion Capture</h3><div class="chips"><span>OptiTrack Motive</span><span>Mokka</span><span>C3D</span><span>Gait analysis</span><span>Joint kinematics</span></div></div>
+            <div class="sg"><h3><i class="fas fa-robot"></i> AI &amp; Data</h3><div class="chips"><span>Machine learning</span><span>Computer vision</span><span>NumPy / SciPy / Pandas</span><span>OpenCV</span></div></div>
+            <div class="sg"><h3><i class="fas fa-microchip"></i> Embedded &amp; Automation</h3><div class="chips"><span>ESP32</span><span>Arduino</span><span>Raspberry Pi</span><span>MQTT</span><span>Siemens PLC</span><span>SCADA</span><span>AutoCAD Electrical</span></div></div>
+          </div>
         </div>
+        <div class="sphere-wrap" data-reveal>
+          <div class="sphere" id="sphere" aria-hidden="true"></div>
+          <p class="sphere-hint mono">drag your cursor over the sphere</p>
+        </div>
+      </div>
     </section>
 
-    <!-- ═══════════════════════════════════════════════════════
-         SECTION 8 — CONTACT
-         ═══════════════════════════════════════════════════════ -->
-    <section class="section section-contact" id="contact">
-        <div class="contact-bg-orbs"><div class="c-orb c-orb-1"></div><div class="c-orb c-orb-2"></div></div>
-        <div class="container">
-            <div class="section-label"><span>07</span> Contact</div>
-            <h2 class="section-heading">Let's Work <span class="gradient-text">Together</span></h2>
-            <p class="contact-subtitle">I'm actively seeking roles in Electronics, IoT, Embedded Systems, and Biomedical Engineering.</p>
-            <div class="contact-grid">
-                <div class="contact-links">
-                    <a href="mailto:ramesettikarthikeya@gmail.com" class="contact-tile">
-                        <div class="ct-icon"><i class="fas fa-envelope"></i></div>
-                        <div class="ct-info"><span class="ct-label">Email</span><span class="ct-value">ramesettikarthikeya@gmail.com</span></div>
-                        <i class="fas fa-arrow-right ct-arrow"></i>
-                    </a>
-                    <a href="tel:+919177947293" class="contact-tile">
-                        <div class="ct-icon" style="--tile-color: #00d4aa;"><i class="fas fa-phone"></i></div>
-                        <div class="ct-info"><span class="ct-label">Phone</span><span class="ct-value">+91 9177947293</span></div>
-                        <i class="fas fa-arrow-right ct-arrow"></i>
-                    </a>
-                    <a href="https://www.linkedin.com/in/karthikeya-ramesetti-179abb280" target="_blank" class="contact-tile">
-                        <div class="ct-icon" style="--tile-color: #0a66c2;"><i class="fab fa-linkedin-in"></i></div>
-                        <div class="ct-info"><span class="ct-label">LinkedIn</span><span class="ct-value">karthikeya-ramesetti</span></div>
-                        <i class="fas fa-arrow-right ct-arrow"></i>
-                    </a>
-                    <a href="https://github.com/RGK0809" target="_blank" class="contact-tile">
-                        <div class="ct-icon" style="--tile-color: #8b5cf6;"><i class="fab fa-github"></i></div>
-                        <div class="ct-info"><span class="ct-label">GitHub</span><span class="ct-value">RGK0809</span></div>
-                        <i class="fas fa-arrow-right ct-arrow"></i>
-                    </a>
-                </div>
-                <div class="contact-form-box">
-                    <h3>Send a Message</h3>
-                    <form class="contact-form" id="contactForm">
-                        <div class="form-field">
-                            <input type="text" id="name" required placeholder=" ">
-                            <label for="name">Your Name</label>
-                        </div>
-                        <div class="form-field">
-                            <input type="email" id="email" required placeholder=" ">
-                            <label for="email">Your Email</label>
-                        </div>
-                        <div class="form-field">
-                            <textarea id="message" rows="4" required placeholder=" "></textarea>
-                            <label for="message">Your Message</label>
-                        </div>
-                        <button type="submit" class="btn btn-primary btn-glow btn-full"><i class="fas fa-paper-plane"></i> Send Message</button>
-                    </form>
-                </div>
-            </div>
+    <!-- ═════════ EDUCATION ═════════ -->
+    <section class="section education" id="education" data-scene="education">
+      <div class="container">
+        <p class="label mono" data-reveal>07 — Education</p>
+        <h2 class="h2" data-split>Education &amp; <span class="grad">certifications</span></h2>
+        <div class="edu" data-stagger>
+          <article class="edu-card glass">
+            <div class="edu-score"><b>9.45</b><span>/ 10</span></div>
+            <div><h3>B.Tech, Electronics &amp; Instrumentation Engineering</h3><p>Adikavi Nannaya University (AKNU), Rajamahendravaram · 2023 – 2026</p></div>
+          </article>
+          <article class="edu-card glass">
+            <div class="edu-score"><b>8.9</b><span>/ 10</span></div>
+            <div><h3>Diploma, Electronics &amp; Instrumentation Engineering</h3><p>SMVM Polytechnic College, Andhra Pradesh · 2020 – 2023</p></div>
+          </article>
         </div>
+        <div class="certs" data-stagger>
+          <div class="cert glass"><i class="fab fa-google"></i><h4>Google AI Professional Certificate</h4><p>Google / Coursera · 2026</p></div>
+          <div class="cert glass"><i class="fas fa-person-walking"></i><h4>Human Motion Analysis — OptiTrack Motive &amp; Mokka</h4><p>IISc Bangalore · 2026</p></div>
+          <div class="cert glass"><i class="fas fa-brain"></i><h4>Cortical Signal Integrity &amp; Neural Feature Extraction</h4><p>IISc Bangalore · 2026</p></div>
+          <div class="cert glass"><i class="fas fa-house-signal"></i><h4>IoT Based Home Automation</h4><p>IIT Bhubaneswar · 2025</p></div>
+          <div class="cert glass"><i class="fas fa-industry"></i><h4>Process Control (Siemens PCS7)</h4><p>NIT Warangal · 2024</p></div>
+        </div>
+      </div>
     </section>
 
-    <!-- ═══════════════ FOOTER ═══════════════ -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-inner">
-                <div class="footer-brand">
-                    <span class="logo-bracket">&lt;</span>RK<span class="logo-bracket"> /&gt;</span>
-                    <p>Crafted with passion & precision</p>
-                </div>
-                <div class="footer-social">
-                    <a href="https://github.com/RGK0809" target="_blank"><i class="fab fa-github"></i></a>
-                    <a href="https://www.linkedin.com/in/karthikeya-ramesetti-179abb280" target="_blank"><i class="fab fa-linkedin-in"></i></a>
-                    <a href="mailto:ramesettikarthikeya@gmail.com"><i class="fas fa-envelope"></i></a>
-                </div>
-            </div>
-            <div class="footer-copy">&copy; 2025 Ramisetti Karthikeya. All rights reserved.</div>
+    <!-- ═════════ CONTACT ═════════ -->
+    <section class="section contact" id="contact" data-scene="contact">
+      <div class="container">
+        <p class="label mono center" data-reveal>08 — Contact</p>
+        <h2 class="h2 big center" data-split>Let's build something <span class="grad">remarkable</span></h2>
+        <p class="sub center" data-reveal>Open to research roles, PhD positions and engineering opportunities in biomedical signal processing, biomechanics, AI and embedded systems.</p>
+        <div class="contact-grid">
+          <div class="contact-links" data-stagger>
+            <a class="ctile glass" href="mailto:ramesettikarthikeya@gmail.com"><i class="fas fa-envelope"></i><span><small>Email</small>ramesettikarthikeya@gmail.com</span><i class="fas fa-arrow-right go"></i></a>
+            <a class="ctile glass" href="tel:+919177947293"><i class="fas fa-phone"></i><span><small>Phone</small>+91 91779 47293</span><i class="fas fa-arrow-right go"></i></a>
+            <a class="ctile glass" href="https://www.linkedin.com/in/karthikeyaramesetti" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i><span><small>LinkedIn</small>karthikeyaramesetti</span><i class="fas fa-arrow-right go"></i></a>
+            <a class="ctile glass" href="https://github.com/RGK0809" target="_blank" rel="noopener"><i class="fab fa-github"></i><span><small>GitHub</small>RGK0809</span><i class="fas fa-arrow-right go"></i></a>
+          </div>
+          <form class="cform glass" id="contactForm" data-reveal>
+            <h3>Send a message</h3>
+            <label class="field"><input type="text" id="cfName" required placeholder=" "><span>Your name</span></label>
+            <label class="field"><input type="email" id="cfEmail" required placeholder=" "><span>Your email</span></label>
+            <label class="field"><textarea id="cfMsg" rows="4" required placeholder=" "></textarea><span>Your message</span></label>
+            <button type="submit" class="btn btn-primary magnetic full"><i class="fas fa-paper-plane"></i> Open in email app</button>
+            <p class="form-note">This opens your email app with the message filled in.</p>
+          </form>
         </div>
-    </footer>
+      </div>
+    </section>
+  </main>
 
-    <script src="script.js"></script>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© <span id="year">2026</span> Karthikeya Ramisetti</span>
+      <span class="mono">Built with Three.js · GSAP</span>
+      <a href="#hero" class="to-top" aria-label="Back to top"><i class="fas fa-arrow-up"></i></a>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
