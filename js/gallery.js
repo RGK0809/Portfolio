@@ -30,8 +30,8 @@ vec3 grade(vec3 c, float amt){
   float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
   c = mix(vec3(l), c, 0.58);                                        // restrained saturation
   c = clamp((c - 0.5) * 1.12 + 0.5, 0.0, 1.0);                      // gentle contrast
-  c = mix(vec3(0.075, 0.062, 0.05), vec3(1.0, 0.945, 0.84), c);     // warm ink blacks → cream highlights
-  c += vec3(0.045, 0.026, -0.012) * smoothstep(0.2, 0.55, l) * (1.0 - smoothstep(0.6, 0.92, l)); // brass mid-tones
+  c = mix(vec3(0.02, 0.075, 0.09), vec3(1.0, 0.955, 0.9), c);       // teal shadows → warm ivory highlights
+  c += vec3(0.05, 0.018, -0.02) * smoothstep(0.25, 0.55, l) * (1.0 - smoothstep(0.62, 0.92, l)); // warm skin mid-tones
   return mix(o, c, amt);
 }
 void main(){
@@ -53,7 +53,7 @@ void main(){
   col = mix(uFadeColor, col, f);
   col = mix(col, vec3(0.0), uShade);
   col += (hash(vUv * 900.0 + fract(uTime * 7.0) * 80.0) - 0.5) * 0.045;   // film grain
-  col = mix(col, col * 1.2 + vec3(0.22, 0.16, 0.05), edge * 0.8);         // soft brass glint on the wipe front
+  col = mix(col, col * 1.2 + vec3(0.1, 0.3, 0.27), edge * 0.8);           // soft aqua glint on the wipe front
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -92,7 +92,7 @@ export function initGallery(canvas) {
       uTex: { value: null }, uCover: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2(-1, -1) },
       uHover: { value: 0 }, uReveal: { value: reduced ? 1.2 : 0 }, uTime: { value: 0 }, uVel: { value: 0 }, uShade: { value: 0 },
       uClip: { value: 1e6 }, uDpr: { value: DPR }, uResY: { value: 0 }, uPar: { value: 0 },
-      uFade: { value: new THREE.Vector4(0, 0, 0, 0) }, uFadeColor: { value: hexToVec3(img.dataset.glColor || '#0e0d0b') },
+      uFade: { value: new THREE.Vector4(0, 0, 0, 0) }, uFadeColor: { value: hexToVec3(img.dataset.glColor || '#061218') },
     };
     const mesh = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, transparent: true }));
     mesh.visible = false;
