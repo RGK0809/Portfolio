@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Karthikeya Ramisetti | Biomedical Signal Processing &amp; Motion Capture | IISc</title>
-  <meta name="description" content="Karthikeya Ramisetti — Project Assistant at the Indian Institute of Science (IISc). Biomedical signal processing (EMG, EEG, fNIRS), biomechanics and motion capture, AI and embedded systems.">
-  <meta name="theme-color" content="#05060f">
+  <title>Karthikeya Ramisetti — Engineering the human signal</title>
+  <meta name="description" content="Karthikeya Ramisetti — Project Assistant at the Indian Institute of Science (IISc), Bengaluru. Biomedical signal processing (EMG, EEG, fNIRS), biomechanics and motion capture, AI and embedded systems.">
+  <meta name="theme-color" content="#eeeae1">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Karthikeya Ramisetti | Biomedical Signal Processing & Motion Capture">
+  <meta property="og:title" content="Karthikeya Ramisetti — Engineering the human signal">
   <meta property="og:description" content="Project Assistant @ IISc Bangalore — EMG, EEG/fNIRS, OptiTrack motion capture, AI and embedded systems.">
-  <meta property="og:image" content="https://rgk0809.github.io/Portfolio/assets/profile.jpg">
+  <meta property="og:image" content="https://rgk0809.github.io/Portfolio/assets/portrait.jpg">
   <meta property="og:url" content="https://rgk0809.github.io/Portfolio/">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2305060f'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='700' font-size='28' fill='%2322d3ee'%3ERK%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23eeeae1'/%3E%3Cpath d='M6 34h12l5-14 8 28 6-20 4 6h17' fill='none' stroke='%232340ff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=4">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -25,381 +24,356 @@
   </script>
 </head>
 <body>
-  <!-- 3D background (Three.js) -->
-  <canvas id="webgl" aria-hidden="true"></canvas>
-  <div class="vignette" aria-hidden="true"></div>
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- Loader -->
+  <!-- Loader: an oscilloscope trace acquires the signal -->
   <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader-inner">
-      <div class="loader-logo">RK</div>
-      <div class="loader-bar"><span id="loaderBar"></span></div>
-      <div class="loader-count"><span id="loaderCount">0</span>%</div>
-      <div class="loader-text">calibrating sensors · loading neural field</div>
+    <div class="loader-top mono"><span>Karthikeya Ramisetti</span><span>Portfolio — 2026</span></div>
+    <svg class="loader-trace" viewBox="0 0 1000 200" preserveAspectRatio="none">
+      <path id="loaderPath" d="M0 100 H180 L200 100 L215 60 L232 150 L250 30 L268 170 L285 80 L300 100 H420 L430 92 L440 108 L450 100 H560 L575 40 L590 165 L606 55 L622 150 L638 100 H760 L772 86 L784 112 L796 100 H1000"/>
+    </svg>
+    <div class="loader-bottom">
+      <span class="mono">acquiring signal</span>
+      <span class="loader-count serif"><span id="loaderCount">000</span></span>
     </div>
   </div>
 
-  <!-- Custom cursor -->
-  <div class="cursor-dot" aria-hidden="true"></div>
-  <div class="cursor-ring" aria-hidden="true"></div>
+  <!-- Cursor -->
+  <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-label"></span></div>
 
-  <!-- Scroll progress -->
-  <div class="progress" aria-hidden="true"><span></span></div>
+  <!-- Project preview that follows the cursor -->
+  <div class="preview" aria-hidden="true"><canvas id="previewCanvas" width="720" height="480"></canvas><span class="preview-cap mono"></span></div>
 
-  <!-- Navigation -->
-  <header class="nav" id="nav">
-    <a href="#hero" class="nav-brand" aria-label="Home">
-      <img src="assets/profile.jpg" alt="" class="nav-avatar">
-      <span>Karthikeya<em>.</em></span>
-    </a>
-    <nav class="nav-links" id="navLinks" aria-label="Primary">
-      <a href="#about">About</a>
-      <a href="#experience">Experience</a>
-      <a href="#projects">Projects</a>
-      <a href="#research">Research</a>
-      <a href="#skills">Skills</a>
-      <a href="#contact" class="nav-cta">Contact</a>
+  <!-- Header -->
+  <header class="header" id="header">
+    <a href="#top" class="brand" aria-label="Back to top">Karthikeya<span class="signal">.</span>R</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#about" data-hover>About</a>
+      <a href="#work" data-hover>Work</a>
+      <a href="#lab" data-hover>Lab</a>
+      <a href="#experience" data-hover>Experience</a>
+      <a href="#contact" data-hover>Contact</a>
     </nav>
-    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
+    <div class="header-meta mono"><span class="live-dot"></span> BLR <span class="clock">--:--</span></div>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><span></span><span></span></button>
   </header>
+
+  <div class="menu" id="menu" aria-hidden="true">
+    <nav class="menu-links">
+      <a href="#about"><i class="mono">01</i>About</a>
+      <a href="#work"><i class="mono">02</i>Work</a>
+      <a href="#lab"><i class="mono">03</i>Lab</a>
+      <a href="#experience"><i class="mono">04</i>Experience</a>
+      <a href="#contact"><i class="mono">05</i>Contact</a>
+    </nav>
+    <div class="menu-foot mono"><a href="mailto:ramesettikarthikeya@gmail.com">ramesettikarthikeya@gmail.com</a><span>Bengaluru, India</span></div>
+  </div>
+
+  <!-- Hero portrait (Three.js particles) -->
+  <canvas id="portrait" aria-hidden="true"></canvas>
 
   <main>
     <!-- ═════════ HERO ═════════ -->
-    <section class="hero" id="hero" data-scene="hero">
-      <div class="container hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow hero-anim"><span class="pulse-dot"></span> Project Assistant @ IISc Bangalore</p>
-          <h1 class="hero-title" data-split>Karthikeya <span class="grad">Ramisetti</span></h1>
-          <p class="hero-role hero-anim">Biomedical Signal Processing · Biomechanics &amp; Motion Capture · AI</p>
-          <p class="hero-typed hero-anim">I build intelligent systems for <span class="typed" id="typed"></span><span class="caret">|</span></p>
-          <div class="hero-cta hero-anim">
-            <a href="#projects" class="btn btn-primary magnetic"><i class="fas fa-bolt"></i> Explore my work</a>
-            <a href="assets/Karthikeya_Ramisetti_Resume.pdf" class="btn btn-ghost magnetic" download><i class="fas fa-file-arrow-down"></i> Download CV</a>
-          </div>
-          <div class="hero-social hero-anim">
-            <a href="https://github.com/RGK0809" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
-            <a href="https://www.linkedin.com/in/karthikeyaramesetti" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-            <a href="mailto:ramesettikarthikeya@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
-          </div>
-        </div>
-        <div class="hero-hint hero-anim" aria-hidden="true">
-          <span class="mono">// live neural field — move your cursor</span>
+    <section class="hero" id="top">
+      <img src="assets/portrait.jpg" alt="Black-and-white portrait of Karthikeya Ramisetti in a suit" class="hero-fallback" width="400" height="400">
+      <div class="hero-tag mono reveal-up"><span class="signal">●</span> Biomedical signal processing — Biomechanics — AI</div>
+      <div class="hero-fig mono reveal-up">
+        <span>fig. 01 — two-colour halftone, <b id="particleCount">0</b> dots</span>
+        <span class="dim">move your cursor — the plates drift out of register</span>
+      </div>
+      <div class="hero-bottom">
+        <h1 class="hero-title" aria-label="Engineering the human signal">
+          <span class="line"><span class="li">Engineering</span></span>
+          <span class="line"><span class="li">the human</span></span>
+          <span class="line"><span class="li"><em class="signal">signal.</em></span></span>
+        </h1>
+        <div class="hero-meta">
+          <p class="reveal-up"><span class="mono dim">Now</span>Project Assistant at the Indian Institute of Science (IISc), Bengaluru.</p>
+          <p class="reveal-up"><span class="mono dim">Focus</span>EMG, EEG &amp; fNIRS, motion capture, AI and embedded systems.</p>
+          <a href="#about" class="scroll-hint mono reveal-up" data-hover>Scroll <span class="arrow">↓</span></a>
         </div>
       </div>
-      <div class="hero-stats container hero-anim">
-        <div class="stat"><b data-count="3">0</b><span>Top research institutes</span></div>
-        <div class="stat"><b data-count="3000" data-suffix="+">0</b><span>Lines in fNIRS pipeline</span></div>
-        <div class="stat"><b data-count="9.45" data-decimals="2">0</b><span>B.Tech GPA / 10</span></div>
-        <div class="stat"><b data-count="1">0</b><span>Conference publication</span></div>
-      </div>
-      <a href="#about" class="scroll-cue" aria-label="Scroll down"><span></span></a>
     </section>
 
     <!-- ═════════ ABOUT ═════════ -->
-    <section class="section about" id="about" data-scene="about">
-      <div class="container about-grid">
-        <div class="photo-wrap" data-reveal>
-          <div class="photo-card tilt">
-            <div class="photo-border"></div>
-            <img src="assets/profile.jpg" alt="Portrait of Karthikeya Ramisetti" class="photo" width="400" height="400">
-            <div class="photo-glare"></div>
-            <div class="photo-tag t1"><i class="fas fa-wave-square"></i> EMG</div>
-            <div class="photo-tag t2"><i class="fas fa-person-walking"></i> Motion Capture</div>
-            <div class="photo-tag t3"><i class="fas fa-brain"></i> EEG / fNIRS</div>
+    <section class="section about" id="about">
+      <div class="wrap">
+        <p class="label mono"><span>(01)</span> About</p>
+        <p class="statement" data-fill>I'm an electronics &amp; instrumentation engineer who turns <em>muscle, brain and movement</em> into insight — recording EMG and motion capture at IISc, building pipelines that read the brain through light, and wiring sensors into systems that <em>think.</em></p>
+        <div class="about-grid">
+          <figure class="about-photo" data-hover-label="hello">
+            <img src="assets/portrait.jpg" alt="Karthikeya Ramisetti" width="400" height="400" loading="lazy">
+            <figcaption class="mono">K. Ramisetti — IISc Bangalore, 2026</figcaption>
+          </figure>
+          <div class="about-copy">
+            <p>At the <strong>Indian Institute of Science</strong> I record muscle activity with a <strong>Delsys EMG</strong> system, develop the signal-processing algorithms that characterise muscle activation, and process <strong>OptiTrack</strong> 3D motion-capture data for biomechanics research under Dr. S. N. Omkar.</p>
+            <p>Before that I built a 3,000+ line Python pipeline that extracts brain haemodynamics (fNIRS) from a consumer EEG headband, designed IoT prototypes at <strong>IIT Bhubaneswar</strong> and programmed industrial PLCs at <strong>NIT Warangal</strong>.</p>
+            <div class="about-actions">
+              <a href="assets/Karthikeya_Ramisetti_Resume.pdf" class="pill-btn magnetic" download data-hover-label="pdf"><span>Download CV</span><i class="mono">↓</i></a>
+              <a href="#contact" class="text-link" data-hover>Get in touch →</a>
+            </div>
           </div>
         </div>
-        <div class="about-copy">
-          <p class="label mono" data-reveal>01 — About</p>
-          <h2 class="h2" data-split>Turning <span class="grad">human signals</span> into insight.</h2>
-          <p class="lead" data-reveal>I'm an Electronics &amp; Instrumentation Engineer (B.Tech, GPA 9.45/10) working where sensors, signal processing and AI meet the human body.</p>
-          <p data-reveal>At the <strong>Indian Institute of Science (IISc), Bengaluru</strong>, I record and analyse muscle activity with a <strong>Delsys EMG</strong> system and process <strong>OptiTrack 3D motion-capture</strong> data for biomechanics research. Before this, I built a 3,000+ line Python pipeline that extracts brain haemodynamic signals (fNIRS) from a consumer EEG headband, designed IoT prototypes at <strong>IIT Bhubaneswar</strong> and programmed industrial PLCs at <strong>NIT Warangal</strong>.</p>
-          <div class="now-card" data-reveal>
-            <div class="now-head"><span class="pulse-dot"></span> Currently</div>
-            <h3>Project Assistant — Biomechanics, EMG &amp; AI Research</h3>
-            <p>CINT Lab, Dept. of Aerospace Engineering, IISc Bangalore · under Dr. S. N. Omkar</p>
-          </div>
-          <ul class="facts" data-stagger>
-            <li><i class="fas fa-location-dot"></i> Bengaluru, India</li>
-            <li><i class="fas fa-graduation-cap"></i> B.Tech, E&amp;I · GPA 9.45</li>
-            <li><i class="fas fa-book-open"></i> Published · IIChE-CHemCon 2025</li>
-            <li><i class="fab fa-google"></i> Google AI Professional Certificate</li>
-          </ul>
+        <div class="stats">
+          <div class="stat"><span class="stat-num serif" data-count="9.45" data-decimals="2">0</span><span class="mono">B.Tech GPA / 10</span></div>
+          <div class="stat"><span class="stat-num serif" data-count="3000" data-suffix="+">0</span><span class="mono">Lines — fNIRS pipeline</span></div>
+          <div class="stat"><span class="stat-num serif" data-count="40" data-suffix="+">0</span><span class="mono">Papers reviewed</span></div>
+          <div class="stat"><span class="stat-num serif" data-count="3">0</span><span class="mono">Top research institutes</span></div>
         </div>
       </div>
     </section>
 
-    <!-- ═════════ EXPERTISE ═════════ -->
-    <section class="section expertise" id="expertise" data-scene="expertise">
-      <div class="container">
-        <p class="label mono" data-reveal>02 — What I do</p>
-        <h2 class="h2" data-split>Where hardware meets <span class="grad">intelligence</span></h2>
-        <div class="cards4" data-stagger>
-          <article class="xcard tilt" style="--c:#22d3ee">
-            <div class="xicon"><i class="fas fa-wave-square"></i></div>
-            <h3>Biomedical Signal Processing</h3>
-            <p>EMG, EEG and fNIRS acquisition and analysis — filtering, ICA and wavelet artifact rejection, feature extraction.</p>
-            <div class="chips"><span>Delsys EMG</span><span>MNE-Python</span><span>SciPy</span></div>
-          </article>
-          <article class="xcard tilt" style="--c:#a78bfa">
-            <div class="xicon"><i class="fas fa-person-running"></i></div>
-            <h3>Biomechanics &amp; Motion Capture</h3>
-            <p>OptiTrack calibration, marker sets, skeleton tracking, gap filling, gait events and joint kinematics.</p>
-            <div class="chips"><span>OptiTrack Motive</span><span>Mokka</span><span>C3D</span></div>
-          </article>
-          <article class="xcard tilt" style="--c:#2dd4bf">
-            <div class="xicon"><i class="fas fa-microchip"></i></div>
-            <h3>AI &amp; Computer Vision</h3>
-            <p>Machine-learning and computer-vision models with analysis tooling that turns raw experimental data into results.</p>
-            <div class="chips"><span>Python</span><span>OpenCV</span><span>ML</span></div>
-          </article>
-          <article class="xcard tilt" style="--c:#fbbf24">
-            <div class="xicon"><i class="fas fa-industry"></i></div>
-            <h3>Embedded, IoT &amp; Automation</h3>
-            <p>ESP32 sensor networks with real-time cloud dashboards, Siemens PLC ladder logic, SCADA and PCB design.</p>
-            <div class="chips"><span>ESP32</span><span>MQTT</span><span>TIA Portal</span></div>
-          </article>
-        </div>
+    <!-- ═════════ FOCUS (stacked cards) ═════════ -->
+    <section class="section focus" id="focus">
+      <div class="wrap">
+        <p class="label mono"><span>(02)</span> Focus</p>
+        <h2 class="h2" data-split>What I <em>work on</em></h2>
       </div>
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span>EMG</span><span>EEG</span><span>fNIRS</span><span>OptiTrack</span><span>Gait Analysis</span><span>Python</span><span>MATLAB</span><span>Computer Vision</span><span>ESP32</span><span>PLC &amp; SCADA</span><span>PCB Design</span><span>Biomechanics</span>
-          <span>EMG</span><span>EEG</span><span>fNIRS</span><span>OptiTrack</span><span>Gait Analysis</span><span>Python</span><span>MATLAB</span><span>Computer Vision</span><span>ESP32</span><span>PLC &amp; SCADA</span><span>PCB Design</span><span>Biomechanics</span>
+      <div class="stack wrap">
+        <article class="card" style="--i:0" data-hover>
+          <div class="card-text">
+            <span class="mono card-n">01 / 04</span>
+            <h3>Biomedical signal processing</h3>
+            <p>EMG, EEG and fNIRS acquisition and analysis — filtering, ICA and wavelet artifact rejection, feature extraction.</p>
+            <span class="mono card-k">Delsys · MNE-Python · SciPy</span>
+          </div>
+          <svg class="card-art" viewBox="0 0 400 260" aria-hidden="true"><path class="draw" d="M0 130 H60 L72 130 L80 90 L92 190 L104 40 L116 220 L128 70 L140 130 H200 L210 118 L220 142 L230 130 H290 L300 60 L312 205 L324 80 L336 180 L348 130 H400"/><path class="draw thin" d="M0 200 H400 M0 60 H400"/></svg>
+        </article>
+        <article class="card ink" style="--i:1" data-hover>
+          <div class="card-text">
+            <span class="mono card-n">02 / 04</span>
+            <h3>Biomechanics &amp; motion capture</h3>
+            <p>OptiTrack calibration, marker sets, skeleton tracking, gap filling, gait events and joint kinematics.</p>
+            <span class="mono card-k">Motive · Mokka · C3D</span>
+          </div>
+          <svg class="card-art" viewBox="0 0 400 260" aria-hidden="true"><path class="draw" d="M200 40 L200 130 M200 70 L160 115 L150 160 M200 70 L240 112 L255 150 M200 130 L170 190 L160 245 M200 130 L235 185 L262 238"/><circle class="draw" cx="200" cy="26" r="14"/><g class="dots"><circle cx="200" cy="70" r="5"/><circle cx="160" cy="115" r="5"/><circle cx="150" cy="160" r="5"/><circle cx="240" cy="112" r="5"/><circle cx="255" cy="150" r="5"/><circle cx="200" cy="130" r="5"/><circle cx="170" cy="190" r="5"/><circle cx="160" cy="245" r="5"/><circle cx="235" cy="185" r="5"/><circle cx="262" cy="238" r="5"/></g></svg>
+        </article>
+        <article class="card cobalt" style="--i:2" data-hover>
+          <div class="card-text">
+            <span class="mono card-n">03 / 04</span>
+            <h3>AI &amp; computer vision</h3>
+            <p>Machine-learning and computer-vision models, with tooling that turns raw experimental data into results.</p>
+            <span class="mono card-k">Python · OpenCV · ML</span>
+          </div>
+          <svg class="card-art" viewBox="0 0 400 260" aria-hidden="true"><path class="draw" d="M70 60 L200 40 M70 60 L200 130 M70 60 L200 220 M70 130 L200 40 M70 130 L200 130 M70 130 L200 220 M70 200 L200 40 M70 200 L200 130 M70 200 L200 220 M200 40 L330 95 M200 130 L330 95 M200 220 L330 95 M200 40 L330 175 M200 130 L330 175 M200 220 L330 175"/><g class="dots"><circle cx="70" cy="60" r="9"/><circle cx="70" cy="130" r="9"/><circle cx="70" cy="200" r="9"/><circle cx="200" cy="40" r="9"/><circle cx="200" cy="130" r="9"/><circle cx="200" cy="220" r="9"/><circle cx="330" cy="95" r="9"/><circle cx="330" cy="175" r="9"/></g></svg>
+        </article>
+        <article class="card tan" style="--i:3" data-hover>
+          <div class="card-text">
+            <span class="mono card-n">04 / 04</span>
+            <h3>Embedded systems &amp; automation</h3>
+            <p>ESP32 sensor networks with real-time cloud dashboards, Siemens PLC ladder logic, SCADA and PCB design.</p>
+            <span class="mono card-k">ESP32 · MQTT · TIA Portal</span>
+          </div>
+          <svg class="card-art" viewBox="0 0 400 260" aria-hidden="true"><rect class="draw" x="140" y="70" width="120" height="120"/><rect class="draw thin" x="168" y="98" width="64" height="64"/><path class="draw" d="M160 70 V30 M185 70 V20 H120 M215 70 V40 H300 M240 70 V25 M160 190 V235 M185 190 V220 H90 M215 190 V245 M240 190 V215 H320 M140 95 H70 M140 125 H40 V150 M140 165 H90 M260 95 H330 M260 130 H360 M260 165 H310 V200"/></svg>
+        </article>
+      </div>
+    </section>
+
+    <!-- ═════════ WORK ═════════ -->
+    <section class="section work" id="work">
+      <div class="wrap">
+        <div class="work-head">
+          <p class="label mono"><span>(03)</span> Selected work</p>
+          <h2 class="h2" data-split>Signals, bodies <em>&amp; machines</em></h2>
         </div>
+        <ul class="work-list">
+          <li class="work-row" data-preview="fnirs" data-cap="fNIRS · HbO / HbR estimation">
+            <span class="mono wr-n">01</span>
+            <div class="wr-main"><h3 class="wr-t">fNIRS brain pipeline</h3><p class="wr-d">3,000+ lines of Python that extract HbO/HbR from the Muse S (Athena) headband — wavelet/ICA artifact rejection, TDDR, Modified Beer-Lambert Law. Paper in preparation.</p></div>
+            <span class="mono wr-m">IISc · 2025–26</span>
+            <canvas class="wr-canvas" width="600" height="300" aria-hidden="true"></canvas>
+          </li>
+          <li class="work-row" data-preview="mocap" data-cap="OptiTrack · skeleton &amp; gait">
+            <span class="mono wr-n">02</span>
+            <div class="wr-main"><h3 class="wr-t">Human motion analysis</h3><p class="wr-d">Optical motion capture with OptiTrack Motive — calibration, marker sets, skeleton models, gap filling, C3D export and gait events in Mokka.</p></div>
+            <span class="mono wr-m">IISc · 2025–26</span>
+            <canvas class="wr-canvas" width="600" height="300" aria-hidden="true"></canvas>
+          </li>
+          <li class="work-row" data-preview="emg" data-cap="Delsys EMG · muscle activation">
+            <span class="mono wr-n">03</span>
+            <div class="wr-main"><h3 class="wr-t">EMG muscle activation</h3><p class="wr-d">Recording muscle activity on a Delsys EMG system and developing signal-processing algorithms to characterise activation patterns. Ongoing.</p></div>
+            <span class="mono wr-m">IISc · now</span>
+            <canvas class="wr-canvas" width="600" height="300" aria-hidden="true"></canvas>
+          </li>
+          <li class="work-row" data-preview="iot" data-cap="ESP32 · MQTT sensor network">
+            <span class="mono wr-n">04</span>
+            <div class="wr-main"><h3 class="wr-t">IoT smart automation</h3><p class="wr-d">ESP32/ESP8266 prototypes streaming temperature, motion, light and power data to cloud dashboards at sub-2-second latency — 60% less manual monitoring.</p></div>
+            <span class="mono wr-m">IIT BBSR · 2025</span>
+            <canvas class="wr-canvas" width="600" height="300" aria-hidden="true"></canvas>
+          </li>
+          <li class="work-row" data-preview="plc" data-cap="Siemens S7 · ladder logic">
+            <span class="mono wr-n">05</span>
+            <div class="wr-main"><h3 class="wr-t">PLC automation &amp; SCADA</h3><p class="wr-d">Siemens S7 ladder logic with interlocks and emergency stops, SCADA HMI screens with alarms and trend logging — 30% faster debugging.</p></div>
+            <span class="mono wr-m">NIT W · 2024</span>
+            <canvas class="wr-canvas" width="600" height="300" aria-hidden="true"></canvas>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═════════ LAB (Three.js motion capture) ═════════ -->
+    <section class="lab" id="lab" data-hover-label="drag" data-theme="dark">
+      <div class="lab-canvas" id="labCanvas" aria-hidden="true"></div>
+      <div class="lab-overlay">
+        <p class="label mono"><span>(04)</span> Motion lab</p>
+        <h2 class="h2" data-split>Bodies in <em>motion</em></h2>
+        <p class="lab-copy">A live, procedural gait cycle tracked by 18 virtual markers — a nod to the OptiTrack capture work I do at IISc. Drag to orbit the capture volume.</p>
+      </div>
+      <div class="lab-hud mono">
+        <span>markers <b>18</b></span>
+        <span>trails <b>6</b></span>
+        <span>frame <b id="labFrame">000000</b></span>
       </div>
     </section>
 
     <!-- ═════════ EXPERIENCE ═════════ -->
-    <section class="section experience" id="experience" data-scene="experience">
-      <div class="container">
-        <div class="exp-col">
-          <p class="label mono" data-reveal>03 — Experience</p>
-          <h2 class="h2" data-split>Research at <span class="grad">India's best</span></h2>
-          <p class="sub" data-reveal>IISc Bangalore · IIT Bhubaneswar · NIT Warangal</p>
-
-          <div class="timeline">
-            <div class="tl-rail"><span class="tl-progress"></span></div>
-
-            <article class="tl-item" data-reveal style="--c:#22d3ee">
-              <div class="tl-node"></div>
-              <div class="tl-card glass">
-                <div class="tl-top"><span class="badge-live"><span class="pulse-dot"></span> Current</span><span class="tl-date">May 2026 – Present</span></div>
-                <h3>Project Assistant — Biomechanics, EMG &amp; AI Research</h3>
-                <h4>Indian Institute of Science (IISc), Bengaluru · CINT Lab, Aerospace Engineering</h4>
-                <ul>
-                  <li>Record muscle activity with a <strong>Delsys EMG</strong> system and develop signal-processing algorithms to characterise muscle activation patterns.</li>
-                  <li>Capture and process 3D motion with <strong>OptiTrack</strong> cameras and Motive, interpolating marker-trajectory gaps for movement analysis.</li>
-                  <li>Build AI / computer-vision models and research analysis tooling under Dr. S. N. Omkar.</li>
-                </ul>
-                <div class="chips"><span>Delsys EMG</span><span>OptiTrack</span><span>Motive</span><span>AI</span></div>
-              </div>
-            </article>
-
-            <article class="tl-item" data-reveal style="--c:#a78bfa">
-              <div class="tl-node"></div>
-              <div class="tl-card glass">
-                <div class="tl-top"><span class="tl-date">Dec 2025 – Mar 2026</span></div>
-                <h3>Project Engineering Intern — Biosignal Instrumentation &amp; Human Motion Analysis</h3>
-                <h4>Indian Institute of Science (IISc), Bengaluru</h4>
-                <ul>
-                  <li>Engineered a <strong>3,000+ line Python fNIRS pipeline</strong> for Muse S (Athena) — ICA/wavelet artifact rejection, Modified Beer-Lambert Law, HbO/HbR estimation.</li>
-                  <li>Calibrated a multi-camera OptiTrack system, built skeleton models and extracted joint kinematics and gait parameters in Mokka.</li>
-                  <li>Cut embedded timelines by ~25% and designed biosignal-conditioning PCB schematics.</li>
-                </ul>
-                <div class="chips"><span>EEG / fNIRS</span><span>MNE-Python</span><span>Mokka</span><span>C3D</span></div>
-              </div>
-            </article>
-
-            <article class="tl-item" data-reveal style="--c:#2dd4bf">
-              <div class="tl-node"></div>
-              <div class="tl-card glass">
-                <div class="tl-top"><span class="tl-date">May 2025 – Jul 2025</span></div>
-                <h3>Research Intern — AI, IoT &amp; Industrial Automation</h3>
-                <h4>IIT Bhubaneswar · School of Electrical Sciences</h4>
-                <ul>
-                  <li>Built <strong>3+ ESP32/ESP8266 IoT prototypes</strong> with real-time MQTT/Blynk dashboards at <strong>sub-2 s latency</strong>, cutting manual monitoring by <strong>60%</strong>.</li>
-                  <li>Cut Siemens S7-1200 PLC debugging time by <strong>30%</strong>; authored 2 reports on AI-assisted anomaly detection.</li>
-                </ul>
-                <div class="chips"><span>ESP32</span><span>MQTT</span><span>Blynk</span><span>TIA Portal</span></div>
-              </div>
-            </article>
-
-            <article class="tl-item" data-reveal style="--c:#fbbf24">
-              <div class="tl-node"></div>
-              <div class="tl-card glass">
-                <div class="tl-top"><span class="tl-date">May 2024 – Jun 2024</span></div>
-                <h3>Research Intern — Automation &amp; Control Systems</h3>
-                <h4>NIT Warangal · CCPD</h4>
-                <ul>
-                  <li>Validated <strong>5+ Siemens PLC ladder-logic sequences</strong> with interlock and emergency-stop logic (IEC 61131-3).</li>
-                  <li>Configured SCADA HMI screens with alarms and trend logging; designed protected relay power circuits.</li>
-                </ul>
-                <div class="chips"><span>Siemens PLC</span><span>STEP 7</span><span>SCADA</span></div>
-              </div>
-            </article>
-
-            <article class="tl-item" data-reveal style="--c:#f472b6">
-              <div class="tl-node"></div>
-              <div class="tl-card glass">
-                <div class="tl-top"><span class="tl-date">Oct 2022 – Apr 2023</span></div>
-                <h3>Production Intern</h3>
-                <h4>Lumirise Private Limited, Andhra Pradesh</h4>
-                <ul><li>Supported manufacturing operations and quality testing over 7 months.</li></ul>
-              </div>
-            </article>
-          </div>
+    <section class="experience" id="experience">
+      <div class="exp-pin">
+        <div class="wrap exp-head">
+          <p class="label mono"><span>(05)</span> Experience</p>
+          <h2 class="h2" data-split>Research at <em>India's best</em></h2>
         </div>
-      </div>
-    </section>
-
-    <!-- ═════════ PROJECTS ═════════ -->
-    <section class="section projects" id="projects" data-scene="projects">
-      <div class="container">
-        <p class="label mono" data-reveal>04 — Projects</p>
-        <h2 class="h2" data-split>Things I've <span class="grad">built</span></h2>
-        <div class="bento" data-stagger>
-          <article class="pcard featured tilt" style="--c:#a78bfa">
-            <div class="pcard-top"><span class="pill"><i class="fas fa-star"></i> Featured</span><a href="https://github.com/RGK0809" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a></div>
-            <h3>fNIRS Brain Haemodynamic Pipeline</h3>
-            <p>A 3,000+ line Python pipeline that extracts oxy- and deoxy-haemoglobin (HbO/HbR) signals from the Muse S (Athena) headband — bandpass filtering, wavelet/ICA motion-artifact rejection, TDDR and the Modified Beer-Lambert Law, validated for SNR and channel consistency.</p>
-            <div class="metrics">
-              <div><b>3,000+</b><span>lines of Python</span></div>
-              <div><b>40+</b><span>papers reviewed</span></div>
-              <div><b>2026</b><span>paper in prep</span></div>
-            </div>
-            <div class="chips"><span>Python</span><span>MNE-Python</span><span>NumPy</span><span>SciPy</span><span>ICA</span><span>Wavelets</span></div>
+        <div class="exp-track" id="expTrack">
+          <article class="exp-card current">
+            <span class="exp-n serif">01</span>
+            <span class="mono exp-date"><span class="live-dot"></span> May 2026 — Present</span>
+            <h3>Project Assistant</h3>
+            <p class="exp-org">Indian Institute of Science (IISc) · Biomechanics, EMG &amp; AI research</p>
+            <ul>
+              <li>Record muscle activity with a Delsys EMG system; develop algorithms to characterise activation patterns.</li>
+              <li>Capture and process OptiTrack 3D motion data in Motive, interpolating marker-trajectory gaps.</li>
+              <li>Build AI / computer-vision models and research tooling under Dr. S. N. Omkar.</li>
+            </ul>
           </article>
-          <article class="pcard tilt" style="--c:#22d3ee">
-            <div class="pcard-top"><span class="picon"><i class="fas fa-person-walking"></i></span><span class="pill pill-soft">IISc · 2025–26</span></div>
-            <h3>Human Motion Analysis</h3>
-            <p>Optical motion capture with OptiTrack Motive: calibration, marker sets, skeleton models, gap filling, C3D export and gait-event annotation in Mokka.</p>
-            <div class="chips"><span>OptiTrack</span><span>Mokka</span><span>Gait</span></div>
+          <article class="exp-card">
+            <span class="exp-n serif">02</span>
+            <span class="mono exp-date">Dec 2025 — Mar 2026</span>
+            <h3>Project Engineering Intern</h3>
+            <p class="exp-org">IISc · Biosignal instrumentation &amp; human motion analysis</p>
+            <ul>
+              <li>Engineered a 3,000+ line Python fNIRS pipeline for Muse S (Athena).</li>
+              <li>Calibrated multi-camera OptiTrack, built skeletons, extracted gait kinematics in Mokka.</li>
+              <li>Cut embedded timelines ~25%; designed biosignal-conditioning PCB schematics.</li>
+            </ul>
           </article>
-          <article class="pcard tilt" style="--c:#2dd4bf">
-            <div class="pcard-top"><span class="picon"><i class="fas fa-wave-square"></i></span><span class="pill pill-soft">IISc · Ongoing</span></div>
-            <h3>EMG Muscle Activation Analysis</h3>
-            <p>Recording muscle activity with a Delsys EMG system and developing signal-processing algorithms to characterise muscle activation patterns.</p>
-            <div class="chips"><span>Delsys EMG</span><span>Signal Processing</span></div>
+          <article class="exp-card">
+            <span class="exp-n serif">03</span>
+            <span class="mono exp-date">May 2025 — Jul 2025</span>
+            <h3>Research Intern</h3>
+            <p class="exp-org">IIT Bhubaneswar · AI, IoT &amp; industrial automation</p>
+            <ul>
+              <li>3+ ESP32/ESP8266 IoT prototypes with MQTT/Blynk dashboards at sub-2 s latency.</li>
+              <li>60% less manual lab monitoring; 30% faster S7-1200 PLC debugging.</li>
+              <li>2 technical reports on AI-assisted anomaly detection.</li>
+            </ul>
           </article>
-          <article class="pcard tilt" style="--c:#fbbf24">
-            <div class="pcard-top"><span class="picon"><i class="fas fa-house-signal"></i></span><span class="pill pill-soft">IIT BBSR · 2025</span></div>
-            <h3>IoT Smart Home Automation</h3>
-            <p>ESP32 with temperature, motion, light and power sensors streaming to cloud dashboards at sub-2-second latency, with OTA updates.</p>
-            <div class="chips"><span>ESP32</span><span>MQTT</span><span>Blynk</span></div>
+          <article class="exp-card">
+            <span class="exp-n serif">04</span>
+            <span class="mono exp-date">May 2024 — Jun 2024</span>
+            <h3>Research Intern</h3>
+            <p class="exp-org">NIT Warangal (CCPD) · Automation &amp; control systems</p>
+            <ul>
+              <li>Validated 5+ Siemens PLC ladder-logic sequences per IEC 61131-3.</li>
+              <li>SCADA HMI screens with alarms, trend logging and a data historian.</li>
+              <li>Relay power circuits with overcurrent and short-circuit protection.</li>
+            </ul>
           </article>
-          <article class="pcard tilt" style="--c:#f472b6">
-            <div class="pcard-top"><span class="picon"><i class="fas fa-gears"></i></span><span class="pill pill-soft">NIT W · 2024</span></div>
-            <h3>PLC Automation &amp; SCADA HMI</h3>
-            <p>Siemens S7-1200 ladder logic with interlocks and emergency stops, plus SCADA HMI screens with alarms and trend logging.</p>
-            <div class="chips"><span>Siemens S7</span><span>TIA Portal</span><span>WinCC</span></div>
+          <article class="exp-card">
+            <span class="exp-n serif">05</span>
+            <span class="mono exp-date">Oct 2022 — Apr 2023</span>
+            <h3>Production Intern</h3>
+            <p class="exp-org">Lumirise Private Limited, Andhra Pradesh</p>
+            <ul><li>Supported manufacturing operations and quality testing over 7 months.</li></ul>
           </article>
         </div>
+        <svg class="exp-trace" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true"><path id="expPath" d="M0 30 H120 L135 30 L145 12 L158 50 L170 6 L182 54 L194 22 L205 30 H360 L372 24 L384 36 L396 30 H520 L532 10 L546 52 L560 14 L574 48 L588 30 H740 L752 26 L764 34 L776 30 H900 L912 8 L926 54 L940 16 L954 46 L968 30 H1200"/></svg>
       </div>
     </section>
 
     <!-- ═════════ RESEARCH ═════════ -->
-    <section class="section research" id="research" data-scene="research">
-      <div class="container">
-        <p class="label mono" data-reveal>05 — Research</p>
-        <h2 class="h2" data-split>Publications &amp; <span class="grad">papers</span></h2>
-        <div class="pubs" data-stagger>
-          <article class="pub glass">
-            <span class="pub-status ok"><i class="fas fa-circle-check"></i> Published · Dec 2025</span>
+    <section class="section research" id="research">
+      <div class="wrap">
+        <p class="label mono"><span>(06)</span> Research</p>
+        <h2 class="h2" data-split>Papers <em>&amp; publications</em></h2>
+        <div class="pub-list">
+          <article class="pub" data-hover>
+            <span class="mono pub-s"><span class="signal">●</span> Published — Dec 2025</span>
             <h3>Real-Time Control of Spherical Tank Using Traditional Control Methods</h3>
-            <p>IIChE-CHemCon 2025, NIT Jalandhar. Benchmarked PID, P-only and classical controllers for nonlinear tank-level control.</p>
+            <p class="mono pub-v">IIChE-CHemCon 2025 · NIT Jalandhar</p>
           </article>
-          <article class="pub glass">
-            <span class="pub-status prep"><i class="fas fa-pen-nib"></i> In preparation · 2026</span>
+          <article class="pub" data-hover>
+            <span class="mono pub-s"><span class="dim">○</span> In preparation — 2026</span>
             <h3>fNIRS Signal Extraction from Muse S EEG: A Python Pipeline Approach</h3>
-            <p>Beer-Lambert transform, HbO/HbR estimation, ICA/wavelet artifact rejection and SNR validation for consumer-grade EEG-based fNIRS.</p>
+            <p class="mono pub-v">Target · biomedical instrumentation journal</p>
           </article>
         </div>
       </div>
     </section>
 
     <!-- ═════════ SKILLS ═════════ -->
-    <section class="section skills" id="skills" data-scene="skills">
-      <div class="container skills-grid">
-        <div>
-          <p class="label mono" data-reveal>06 — Skills</p>
-          <h2 class="h2" data-split>Technical <span class="grad">toolkit</span></h2>
-          <div class="skill-groups" data-stagger>
-            <div class="sg"><h3><i class="fas fa-code"></i> Programming</h3><div class="chips"><span>Python</span><span>MATLAB / Simulink</span><span>Embedded C/C++</span><span>SQL</span><span>Git</span></div></div>
-            <div class="sg"><h3><i class="fas fa-wave-square"></i> Signal Processing</h3><div class="chips"><span>EMG</span><span>EEG</span><span>fNIRS</span><span>ICA</span><span>Wavelet denoising</span><span>Filter design</span><span>Feature extraction</span></div></div>
-            <div class="sg"><h3><i class="fas fa-person-running"></i> Motion Capture</h3><div class="chips"><span>OptiTrack Motive</span><span>Mokka</span><span>C3D</span><span>Gait analysis</span><span>Joint kinematics</span></div></div>
-            <div class="sg"><h3><i class="fas fa-robot"></i> AI &amp; Data</h3><div class="chips"><span>Machine learning</span><span>Computer vision</span><span>NumPy / SciPy / Pandas</span><span>OpenCV</span></div></div>
-            <div class="sg"><h3><i class="fas fa-microchip"></i> Embedded &amp; Automation</h3><div class="chips"><span>ESP32</span><span>Arduino</span><span>Raspberry Pi</span><span>MQTT</span><span>Siemens PLC</span><span>SCADA</span><span>AutoCAD Electrical</span></div></div>
-          </div>
-        </div>
-        <div class="sphere-wrap" data-reveal>
-          <div class="sphere" id="sphere" aria-hidden="true"></div>
-          <p class="sphere-hint mono">drag your cursor over the sphere</p>
+    <section class="skills" id="skills">
+      <div class="marquee" aria-hidden="true">
+        <div class="mq-row" data-dir="1"><div class="mq-inner"><span>Signal processing</span><i>EMG</i><span>Biomechanics</span><i>EEG / fNIRS</i><span>Motion capture</span><i>Python</i><span>Machine learning</span><i>MATLAB</i></div></div>
+        <div class="mq-row" data-dir="-1"><div class="mq-inner"><i>OptiTrack</i><span>Computer vision</span><i>ESP32</i><span>Embedded systems</span><i>Siemens PLC</i><span>PCB design</span><i>MNE-Python</i><span>Instrumentation</span></div></div>
+      </div>
+      <div class="wrap">
+        <p class="label mono"><span>(07)</span> Toolkit</p>
+        <div class="skill-cols">
+          <div><h4 class="mono">Programming</h4><p>Python, MATLAB / Simulink, Embedded C/C++, SQL, Git</p></div>
+          <div><h4 class="mono">Signals</h4><p>EMG, EEG, fNIRS, ICA, wavelet denoising, filter design, feature extraction</p></div>
+          <div><h4 class="mono">Motion</h4><p>OptiTrack Motive, Mokka, C3D, gait analysis, joint kinematics</p></div>
+          <div><h4 class="mono">AI &amp; data</h4><p>Machine learning, computer vision, NumPy, SciPy, Pandas, OpenCV</p></div>
+          <div><h4 class="mono">Hardware</h4><p>ESP32, Arduino, Raspberry Pi, MQTT, Siemens PLC, SCADA, AutoCAD Electrical</p></div>
         </div>
       </div>
     </section>
 
     <!-- ═════════ EDUCATION ═════════ -->
-    <section class="section education" id="education" data-scene="education">
-      <div class="container">
-        <p class="label mono" data-reveal>07 — Education</p>
-        <h2 class="h2" data-split>Education &amp; <span class="grad">certifications</span></h2>
-        <div class="edu" data-stagger>
-          <article class="edu-card glass">
-            <div class="edu-score"><b>9.45</b><span>/ 10</span></div>
-            <div><h3>B.Tech, Electronics &amp; Instrumentation Engineering</h3><p>Adikavi Nannaya University (AKNU), Rajamahendravaram · 2023 – 2026</p></div>
-          </article>
-          <article class="edu-card glass">
-            <div class="edu-score"><b>8.9</b><span>/ 10</span></div>
-            <div><h3>Diploma, Electronics &amp; Instrumentation Engineering</h3><p>SMVM Polytechnic College, Andhra Pradesh · 2020 – 2023</p></div>
-          </article>
-        </div>
-        <div class="certs" data-stagger>
-          <div class="cert glass"><i class="fab fa-google"></i><h4>Google AI Professional Certificate</h4><p>Google / Coursera · 2026</p></div>
-          <div class="cert glass"><i class="fas fa-person-walking"></i><h4>Human Motion Analysis — OptiTrack Motive &amp; Mokka</h4><p>IISc Bangalore · 2026</p></div>
-          <div class="cert glass"><i class="fas fa-brain"></i><h4>Cortical Signal Integrity &amp; Neural Feature Extraction</h4><p>IISc Bangalore · 2026</p></div>
-          <div class="cert glass"><i class="fas fa-house-signal"></i><h4>IoT Based Home Automation</h4><p>IIT Bhubaneswar · 2025</p></div>
-          <div class="cert glass"><i class="fas fa-industry"></i><h4>Process Control (Siemens PCS7)</h4><p>NIT Warangal · 2024</p></div>
-        </div>
+    <section class="section education" id="education">
+      <div class="wrap">
+        <p class="label mono"><span>(08)</span> Education &amp; certificates</p>
+        <ul class="edu-list">
+          <li><span class="mono">2023 — 2026</span><h3>B.Tech, Electronics &amp; Instrumentation</h3><span class="edu-org">Adikavi Nannaya University</span><span class="serif edu-g">9.45</span></li>
+          <li><span class="mono">2020 — 2023</span><h3>Diploma, Electronics &amp; Instrumentation</h3><span class="edu-org">SMVM Polytechnic College</span><span class="serif edu-g">8.9</span></li>
+        </ul>
+        <ul class="cert-list mono">
+          <li><span>Google AI Professional Certificate</span><span>Google / Coursera · 2026</span></li>
+          <li><span>Human Motion Analysis — OptiTrack Motive &amp; Mokka</span><span>IISc Bangalore · 2026</span></li>
+          <li><span>Cortical Signal Integrity &amp; Neural Feature Extraction</span><span>IISc Bangalore · 2026</span></li>
+          <li><span>IoT Based Home Automation</span><span>IIT Bhubaneswar · 2025</span></li>
+          <li><span>Process Control — Siemens PCS7</span><span>NIT Warangal · 2024</span></li>
+        </ul>
       </div>
     </section>
 
     <!-- ═════════ CONTACT ═════════ -->
-    <section class="section contact" id="contact" data-scene="contact">
-      <div class="container">
-        <p class="label mono center" data-reveal>08 — Contact</p>
-        <h2 class="h2 big center" data-split>Let's build something <span class="grad">remarkable</span></h2>
-        <p class="sub center" data-reveal>Open to research roles, PhD positions and engineering opportunities in biomedical signal processing, biomechanics, AI and embedded systems.</p>
-        <div class="contact-grid">
-          <div class="contact-links" data-stagger>
-            <a class="ctile glass" href="mailto:ramesettikarthikeya@gmail.com"><i class="fas fa-envelope"></i><span><small>Email</small>ramesettikarthikeya@gmail.com</span><i class="fas fa-arrow-right go"></i></a>
-            <a class="ctile glass" href="tel:+919177947293"><i class="fas fa-phone"></i><span><small>Phone</small>+91 91779 47293</span><i class="fas fa-arrow-right go"></i></a>
-            <a class="ctile glass" href="https://www.linkedin.com/in/karthikeyaramesetti" target="_blank" rel="noopener"><i class="fab fa-linkedin-in"></i><span><small>LinkedIn</small>karthikeyaramesetti</span><i class="fas fa-arrow-right go"></i></a>
-            <a class="ctile glass" href="https://github.com/RGK0809" target="_blank" rel="noopener"><i class="fab fa-github"></i><span><small>GitHub</small>RGK0809</span><i class="fas fa-arrow-right go"></i></a>
-          </div>
-          <form class="cform glass" id="contactForm" data-reveal>
-            <h3>Send a message</h3>
-            <label class="field"><input type="text" id="cfName" required placeholder=" "><span>Your name</span></label>
-            <label class="field"><input type="email" id="cfEmail" required placeholder=" "><span>Your email</span></label>
-            <label class="field"><textarea id="cfMsg" rows="4" required placeholder=" "></textarea><span>Your message</span></label>
-            <button type="submit" class="btn btn-primary magnetic full"><i class="fas fa-paper-plane"></i> Open in email app</button>
-            <p class="form-note">This opens your email app with the message filled in.</p>
-          </form>
+    <section class="contact" id="contact" data-theme="dark">
+      <div class="wrap">
+        <p class="label mono"><span>(09)</span> Contact</p>
+        <h2 class="contact-title" data-split>Let's build something <em>human.</em></h2>
+        <p class="contact-sub">Open to research roles, PhD positions and engineering work in biomedical signal processing, biomechanics, AI and embedded systems.</p>
+        <div class="contact-mail">
+          <a href="mailto:ramesettikarthikeya@gmail.com" class="mail-link magnetic" data-hover-label="write">ramesettikarthikeya<span class="signal">@</span>gmail.com</a>
+          <button class="copy-btn mono" id="copyBtn" data-hover-label="copy">Copy</button>
+        </div>
+        <div class="contact-links mono">
+          <a href="https://www.linkedin.com/in/karthikeyaramesetti" target="_blank" rel="noopener" data-hover>LinkedIn ↗</a>
+          <a href="https://github.com/RGK0809" target="_blank" rel="noopener" data-hover>GitHub ↗</a>
+          <a href="tel:+919177947293" data-hover>+91 91779 47293</a>
+          <a href="assets/Karthikeya_Ramisetti_Resume.pdf" download data-hover>CV ↓</a>
         </div>
       </div>
+      <footer class="footer mono">
+        <span>© <span id="year">2026</span> Karthikeya Ramisetti</span>
+        <span>Bengaluru — <span class="clock">--:--</span> IST</span>
+        <a href="#top" data-hover>Back to top ↑</a>
+      </footer>
     </section>
   </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>© <span id="year">2026</span> Karthikeya Ramisetti</span>
-      <span class="mono">Built with Three.js · GSAP</span>
-      <a href="#hero" class="to-top" aria-label="Back to top"><i class="fas fa-arrow-up"></i></a>
-    </div>
-  </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>
