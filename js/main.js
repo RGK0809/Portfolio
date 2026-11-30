@@ -1,5 +1,5 @@
-import { initLab } from './lab.js?v=30';
-import { initScope } from './scope.js?v=30';
+import { initLab } from './lab.js?v=31';
+import { initScope } from './scope.js?v=31';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -83,13 +83,40 @@ $('#copyBtn').addEventListener('click', async e => {
 
 // ------------------------------------------------------------ motion lab state
 let lab = null, scope = null, labProgress = 0, curStep = 0;
-const steps = $$('.lab-step'), labBar = $('#labBar'), labIdx = $('#labIdx');
-const setLab = p => { labProgress = p; lab?.setProgress(p); };
+const steps = $$('.lab-step'), labIdx = $('#labIdx'), words = $$('.lw'), segs = $$('.lab-segs span');
+const hudEls = $$('.hud'), kneeEl = $('[data-live="knee"]');
+if (hasGsap) words.forEach((w, k) => gsap.set(w, { y: 0, yPercent: k === 0 ? 0 : 110 }));
+const wordX = hasGsap ? gsap.quickSetter('.lab-word', 'xPercent') : () => {};
+const setLab = p => {
+  labProgress = p; lab?.setProgress(p);
+  segs.forEach((el, k) => el.style.setProperty('--f', clamp((p - k / 3) * 3, 0, 1).toFixed(3)));
+  wordX((0.5 - p) * 10);
+};
 const showStep = i => {
-  if (i === curStep) return; curStep = i;
+  if (i === curStep) return;
+  const prev = curStep; curStep = i;
   scope?.setMode(i);
-  if (labIdx) labIdx.textContent = 'abc'[i];
+  if (labIdx) labIdx.textContent = '0' + (i + 1);
   steps.forEach(s => s.classList.toggle('is-on', +s.dataset.step === i));
+  segs.forEach((el, k) => el.classList.toggle('on', k === i));
+  // giant chapter word rolls over
+  if (hasGsap && !reduced) {
+    const dir = i > prev ? 1 : -1;
+    gsap.to(words[prev], { yPercent: -110 * dir, duration: 1, ease: 'expo.inOut', overwrite: true });
+    gsap.fromTo(words[i], { yPercent: 110 * dir }, { yPercent: 0, duration: 1, ease: 'expo.inOut', overwrite: true });
+  } else words.forEach((w, k) => w.classList.toggle('is-on', k === i));
+};
+segs[0]?.classList.add('on');
+// HUD callouts follow the projected 3D anchor points
+let kneeT = 0;
+const onHud = h => {
+  for (let i = 0; i < hudEls.length; i++) {
+    const el = hudEls[i], d = h[i];
+    el.style.opacity = d.o.toFixed(3);
+    if (d.o > 0.005) el.style.transform = 'translate3d(' + d.x.toFixed(1) + 'px,' + d.y.toFixed(1) + 'px,0)';
+  }
+  const now = performance.now();
+  if (kneeEl && h.knee != null && now - kneeT > 120) { kneeEl.textContent = h.knee; kneeT = now; }
 };
 
 // ------------------------------------------------------------ pins FIRST (later triggers measure after the spacers)
@@ -99,7 +126,7 @@ if (hasGsap) {
     // lab: pinned; three chapters — cortex, gait, circuit
     const labST = ScrollTrigger.create({
       trigger: '.lab', start: 'top top', end: '+=240%', pin: true, anticipatePin: 1, refreshPriority: 2,
-      onUpdate: s => { setLab(s.progress); showStep(s.progress < 1 / 3 ? 0 : s.progress < 2 / 3 ? 1 : 2); if (labBar) labBar.style.transform = `scaleX(${s.progress.toFixed(4)})`; },
+      onUpdate: s => { setLab(s.progress); showStep(s.progress < 1 / 3 ? 0 : s.progress < 2 / 3 ? 1 : 2); },
     });
     // appointments: horizontal track
     const track = $('#expTrack'), bar = $('#expProgress');
@@ -113,10 +140,11 @@ if (hasGsap) {
     return () => { labST.kill(); tween.scrollTrigger?.kill(); tween.kill(); gsap.set(track, { clearProps: 'transform' }); };
   });
   mm.add('(max-width: 900px)', () => {
-    const st = [1, 2].map(i => ScrollTrigger.create({
-      trigger: '.lab-step[data-step="' + i + '"]', start: 'top 62%',
-      onEnter: () => { setLab(i / 2); showStep(i); }, onLeaveBack: () => { setLab((i - 1) / 2); showStep(i - 1); } }));
-    return () => st.forEach(t => t.kill());
+    // phones: the sticky 3D panel follows the chapters as their text scrolls underneath it
+    const st = ScrollTrigger.create({
+      trigger: '.lab-steps', start: 'top 62%', end: 'bottom 62%',
+      onUpdate: s => { setLab(s.progress); showStep(s.progress < 1 / 3 ? 0 : s.progress < 2 / 3 ? 1 : 2); } });
+    return () => st.kill();
   });
 }
 
@@ -183,7 +211,7 @@ if (hasGsap) {
       gsap.from(el, { y: 40, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
 
     // lab copy enters once
-    gsap.from('.lab-step.is-on > *, .lab-progress, .lab-readout', { y: 30, opacity: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.lab', start: 'top 65%' } });
+    gsap.from('.lab-count, .lab-card, .lab-readout, .lab-hint', { y: 30, opacity: 0, duration: 1.2, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.lab', start: 'top 65%' } });
   }
 
   // counters
@@ -212,7 +240,7 @@ const labEl = $('#labCanvas');
 if (labEl) new IntersectionObserver(([en], obs) => {
   if (!en.isIntersecting) return;
   obs.disconnect();
-  try { lab = initLab(labEl); } catch (e) { console.warn('lab unavailable', e); }
+  try { lab = initLab(labEl, { onHud }); } catch (e) { console.warn('lab unavailable', e); }
   if (lab) lab.setProgress(labProgress); else $('.lab').classList.add('no-webgl');
   try { scope = initScope($('#labScope'), $('#scopeName'), $('#scopeUnit')); scope.setMode(curStep); } catch (e) { console.warn('readout unavailable', e); }
 }, { rootMargin: '600px' }).observe(labEl);

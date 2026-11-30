@@ -159,7 +159,7 @@ function buildChip() {
       const sg = Math.sign(off) || 1, u0 = S / 2 + 0.245;
       const run = 0.1 + Math.abs(off) * 0.22 + (k % 3) * 0.05, fan = Math.abs(off) * 1.1 + 0.04;
       const short = (k + side) % 3 === 0;
-      const tail = short ? 0.22 + (k % 2) * 0.12 : 1.4 + ((k * 7 + side * 3) % 5) * 0.3;
+      const tail = short ? 0.22 + (k % 2) * 0.12 : 2.3 + ((k * 7 + side * 3) % 5) * 0.4;
       const local = [[u0, off], [u0 + run, off], [u0 + run + fan, off + sg * fan], [u0 + run + fan + tail, off + sg * fan]];
       const pts = local.map(([u, w]) => new THREE.Vector2(u * ca + w * sa, -u * sa + w * ca));
       traces.push(pts);
@@ -169,7 +169,7 @@ function buildChip() {
   pins.instanceMatrix.needsUpdate = true; group.add(pins);
 
   // trace ribbons, fading out with distance (vertex alpha)
-  const fadeAt = (x, z) => 1 - smooth(1.35, 2.35, Math.hypot(x, z));
+  const fadeAt = (x, z) => 1 - smooth(2.2, 3.9, Math.hypot(x, z));
   const P = [], C = [], I = [], HW = 0.014;
   const seg = (a, b) => {
     const dx = b.x - a.x, dz = b.y - a.y, L = Math.hypot(dx, dz) || 1;
@@ -193,8 +193,8 @@ function buildChip() {
   const paths = traces.map(pts => { const sl = []; let L = 0; for (let i = 0; i < pts.length - 1; i++) { const l = pts[i].distanceTo(pts[i + 1]); sl.push(l); L += l; } return { pts, sl, L }; });
   const pulses = [];
   paths.forEach((p, i) => {
-    const n = p.L > 1.5 && i % 2 === 0 ? 2 : 1;
-    for (let j = 0; j < n; j++) pulses.push({ p, speed: 0.75 + ((i * 13 + j * 7) % 10) * 0.06, phase: ((i * 0.37) + j * 0.5) % 1, inbound: (i + j) % 4 !== 0 });
+    const n = p.L > 2.5 ? 3 : p.L > 1.5 ? 2 : 1;
+    for (let j = 0; j < n; j++) pulses.push({ p, speed: 0.75 + ((i * 13 + j * 7) % 10) * 0.06, phase: ((i * 0.37) + j / n) % 1, inbound: (i + j) % 4 !== 0 });
   });
   const TR = 10;
   const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.024, 14).rotateX(-Math.PI / 2),
@@ -216,7 +216,7 @@ function buildChip() {
   function update(time, dt) {
     let di = 0, arrivals = 0;
     pulses.forEach((u, pi) => {
-      const cyc = u.p.L + 1.4, prog = (time * u.speed * 0.6 + u.phase * cyc) % cyc, live = prog <= u.p.L;
+      const cyc = u.p.L + 1.4, prog = (time * u.speed * 0.8 + u.phase * cyc) % cyc, live = prog <= u.p.L;
       const head = u.inbound ? u.p.L - prog : prog, dir = u.inbound ? 1 : -1;   // s runs from the pin outwards
       for (let k = 0; k < TR; k++) {
         const s = head + dir * k * 0.045;
@@ -235,7 +235,7 @@ function buildChip() {
   return { group, mats, update };
 }
 
-export function initLab(container) {
+export function initLab(container, opts = {}) {
   const isMobile = window.matchMedia('(max-width: 820px)').matches;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let renderer;
@@ -249,8 +249,8 @@ export function initLab(container) {
 
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-  camera.position.set(0, 0.2, 9);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
+  camera.position.set(0, 0.1, 7.5);
   const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(3, 4, 5); scene.add(key);
   const rimL = new THREE.DirectionalLight(0xffffff, 1.4); rimL.position.set(-5, 2, -4); scene.add(rimL);
   const stage = new THREE.Group(); scene.add(stage);
@@ -265,8 +265,8 @@ export function initLab(container) {
   const cortex = new THREE.Mesh(cortexGeometry(isMobile ? 48 : 72), bMat);
   const cb = new THREE.Mesh(cerebellumGeometry(isMobile ? 30 : 44), bMat);
   cb.position.set(0, -0.42, -0.66); cb.rotation.x = 0.35;
-  const brainModel = new THREE.Group(); brainModel.add(cortex, cb); brainModel.scale.setScalar(1.35);
-  const brainShadow = mkShadow(3.2); brainShadow.position.y = -1.2;
+  const brainModel = new THREE.Group(); brainModel.add(cortex, cb); brainModel.scale.setScalar(1.34);
+  const brainShadow = mkShadow(3.2); brainShadow.position.y = -1.22;
   brain.add(brainModel, brainShadow);
   stage.add(brain);
   const eMat = new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, toneMapped: false });
@@ -278,24 +278,25 @@ export function initLab(container) {
     const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false }));
     ring.position.copy(s.p).addScaledVector(s.n, 0.03); ring.quaternion.copy(q); ring.renderOrder = 8;
     brainModel.add(disc, ring);
-    return { s, ring, phase: (i * 0.618) % 1, rate: 0.45 + (i % 4) * 0.08 };
+    return { s, ring, phase: (i * 0.618) % 1, rate: 0.45 + (i % 4) * 0.08, facing: 0 };
   });
 
   // ---- b) motion study
   const body = new THREE.Group(); body.visible = false; stage.add(body);
-  const bodyShadow = mkShadow(2.2); bodyShadow.position.y = -1.62; body.add(bodyShadow);
+  const bodyShadow = mkShadow(2.1); bodyShadow.position.y = -1.5; body.add(bodyShadow);
   const fMat = satin();
-  let mixer = null, bones = [], markers = null, trails = [], model = null;
+  let mixer = null, bones = [], markers = null, trails = [], model = null, knee = null;
   new GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb', gltf => {
     model = gltf.scene;
     model.traverse(n => { if (n.isMesh) { n.material = fMat; n.frustumCulled = false; } });
-    model.scale.setScalar(1.7); model.position.y = -1.62;
+    model.scale.setScalar(1.55); model.position.y = -1.5;
     body.add(model);
     mixer = new THREE.AnimationMixer(model);
     const clip = gltf.animations.find(c => c.name === 'run') || gltf.animations[0];
     mixer.clipAction(clip).play();
     const find = n => model.getObjectByName('mixamorig' + n) || model.getObjectByName('mixamorig:' + n);
     bones = MARK.map(find).filter(Boolean);
+    knee = { hip: find('RightUpLeg'), knee: find('RightLeg'), foot: find('RightFoot'), head: find('Head'), ankle: find('LeftFoot') };
     markers = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 14, 14), new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, depthTest: false, toneMapped: false }), bones.length);
     markers.renderOrder = 10; markers.frustumCulled = false; body.add(markers);
     trails = TRAIL.map(find).filter(Boolean).map(b => {
@@ -313,26 +314,33 @@ export function initLab(container) {
   const circuit = buildChip();
   const chipShadow = mkShadow(2.4, 1); chipShadow.position.y = 0.001;
   chipModel.add(chipShadow, circuit.group);
-  chip.position.y = 0.05; chip.scale.setScalar(0.95);
+  chip.position.y = 0.05;
+  const CHIP_PTS = [new THREE.Vector3(0, 0.27, 0), new THREE.Vector3(0.51, 0.274, -0.51), new THREE.Vector3(0.98, 0.02, 0.3)];
 
-  // ---- cursor + progress
+  // ---- cursor, progress, HUD
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   window.addEventListener('pointermove', e => { mouse.tx = e.clientX / window.innerWidth * 2 - 1; mouse.ty = -(e.clientY / window.innerHeight * 2 - 1); }, { passive: true });
-  let progress = 0, m1 = 0, m2 = 0, visible = false, time = 0;
+  let progress = 0, sp = 0, m1 = 0, m2 = 0, visible = false, time = 0, baseZ = 7.5, W = 1, H = 1;
+  const hud = Array.from({ length: 9 }, () => ({ x: 0, y: 0, o: 0 }));
+  const proj = new THREE.Vector3();
+  const place = (i, v, mw, o) => {
+    proj.copy(v).applyMatrix4(mw).project(camera);
+    hud[i].x = (proj.x * 0.5 + 0.5) * W; hud[i].y = (-proj.y * 0.5 + 0.5) * H; hud[i].o = proj.z < 1 ? o : 0;
+  };
 
   function resize() {
-    const w = container.clientWidth, h = container.clientHeight;
-    renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
-    camera.position.z = w < 820 ? 11 : 9;
-    // on wide screens the copy sits on the left and the readout along the bottom
-    const wide = w >= 900;
-    stage.position.set(wide ? 1.5 * Math.min(1, camera.aspect / 1.6) : 0, wide ? 0.22 : 0, 0);
+    W = container.clientWidth; H = container.clientHeight;
+    renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix();
+    const wide = W >= 900;
+    baseZ = wide ? 7.5 : 9.6;
+    stage.position.set(0, wide ? 0.2 : 0, 0);
   }
   resize();
   window.addEventListener('resize', resize);
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; }, { rootMargin: '150px' }).observe(container);
 
-  const tmp = new THREE.Vector3(), wn = new THREE.Vector3(), tc = new THREE.Vector3(), m4 = new THREE.Matrix4(), inv = new THREE.Matrix4(), clock = new THREE.Clock();
+  const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), tmp3 = new THREE.Vector3(), wn = new THREE.Vector3(), tc = new THREE.Vector3();
+  const m4 = new THREE.Matrix4(), inv = new THREE.Matrix4(), IDENT = new THREE.Matrix4(), clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const raw = Math.min(clock.getDelta(), 0.5), dt = Math.min(raw, 0.05);
     if (!visible || document.hidden) return;
@@ -340,58 +348,78 @@ export function initLab(container) {
     mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 3); mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 3);
     key.position.set(3 + mouse.x * 4, 4 + mouse.y * 3, 5);
 
-    // three chapters across the pinned scroll: cortex → gait → circuit
-    m1 += (clamp01((progress - 0.28) / 0.1) - m1) * Math.min(1, raw * 4);
-    m2 += (clamp01((progress - 0.61) / 0.1) - m2) * Math.min(1, raw * 4);
+    // scroll: smoothed progress drives rotation inside each chapter; the thresholds switch chapters
+    sp += (progress - sp) * Math.min(1, raw * 6);
+    const lp0 = clamp01(sp * 3), lp1 = clamp01((sp - 1 / 3) * 3), lp2 = clamp01((sp - 2 / 3) * 3);
+    m1 += (clamp01((progress - 0.3) / 0.06) - m1) * Math.min(1, raw * 5);
+    m2 += (clamp01((progress - 0.63) / 0.06) - m2) * Math.min(1, raw * 5);
     const e1 = ease(m1), e2 = ease(m2);
-    const w0 = 1 - e1, w1 = e1 * (1 - e2), w2 = e2;
+    const w0 = 1 - e1, w1 = e1 * (1 - e2), w2 = e2;                       // chapter weights (copy, HUD)
+    const o0 = 1 - smooth(0.35, 0.85, e1);                                 // overlapping fades: never an empty stage
+    const o1 = smooth(0.15, 0.65, e1) * (1 - smooth(0.35, 0.85, e2));
+    const o2 = smooth(0.15, 0.65, e2);
+    const zf = w0 * Math.sin(Math.PI * lp0) + w1 * Math.sin(Math.PI * lp1) + w2 * Math.sin(Math.PI * lp2);
+    camera.position.z = baseZ * (1 - 0.07 * zf);
 
-    // a) brain
-    brain.visible = w0 > 0.01;
+    // a) brain: turns half a revolution across its chapter, then shrinks away as the runner arrives
+    brain.visible = o0 > 0.01;
     if (brain.visible) {
-      bMat.opacity = w0; eMat.opacity = w0; brainShadow.material.opacity = w0;
-      brain.scale.setScalar(0.88 + 0.12 * w0);
-      brainModel.rotation.set(0.16 - mouse.y * 0.22, -0.7 + time * 0.22 + mouse.x * 0.55, 0);
+      bMat.opacity = o0; eMat.opacity = o0; brainShadow.material.opacity = o0;
+      brain.scale.setScalar(1 - 0.3 * e1);
+      brainModel.rotation.set(0.18 - mouse.y * 0.2, -1.1 + lp0 * 2.6 + time * 0.04 + mouse.x * 0.45, 0);
       brain.updateMatrixWorld(true);
       const mw = brainModel.matrixWorld;
       electrodes.forEach(el => {
         tmp.copy(el.s.p).applyMatrix4(mw); wn.copy(el.s.n).transformDirection(mw);
-        const facing = smooth(0.05, 0.4, wn.dot(tc.copy(camera.position).sub(tmp).normalize()));
+        el.facing = smooth(0.05, 0.4, wn.dot(tc.copy(camera.position).sub(tmp).normalize()));
         const ph = (time * el.rate + el.phase) % 1;
         el.ring.scale.setScalar(0.02 + ph * 0.2);
-        el.ring.material.opacity = Math.pow(1 - ph, 1.6) * 0.7 * facing * w0;
+        el.ring.material.opacity = Math.pow(1 - ph, 1.6) * 0.7 * el.facing * o0;
       });
-    }
+      const hw = smooth(0.6, 1, w0);
+      [15, 5, 17].forEach((ei, i) => place(i, electrodes[ei].s.p, mw, hw * smooth(0.3, 0.7, electrodes[ei].facing)));
+    } else { hud[0].o = hud[1].o = hud[2].o = 0; }
 
-    // b) figure
-    body.visible = w1 > 0.01 && !!model;
-    fMat.opacity = w1; bodyShadow.material.opacity = w1;
+    // b) runner: flies in from the camera, the view orbits it with scroll
+    body.visible = o1 > 0.01 && !!model;
+    fMat.opacity = o1; bodyShadow.material.opacity = o1;
     if (body.visible) {
-      body.scale.setScalar(0.88 + 0.12 * w1);
-      body.rotation.set(0, -0.55 + Math.sin(time * 0.3) * 0.35 + mouse.x * 0.5, 0);
+      body.scale.setScalar((1.3 - 0.3 * e1) * (1 - 0.3 * e2));
+      body.rotation.set(0, -1.35 + lp1 * 2.3 + mouse.x * 0.4, 0);
       mixer.update(dt * (reduced ? 0.4 : 0.95));
       body.updateMatrixWorld(true);
       inv.copy(body.matrixWorld).invert();
       bones.forEach((b, i) => { b.getWorldPosition(tmp); tmp.applyMatrix4(inv); m4.makeTranslation(tmp.x, tmp.y, tmp.z); markers.setMatrixAt(i, m4); });
       markers.instanceMatrix.needsUpdate = true;
-      markers.material.opacity = w1;
+      markers.material.opacity = o1;
       trails.forEach(t => {
         t.b.getWorldPosition(tmp); tmp.applyMatrix4(inv); t.hist.unshift(tmp.clone()); if (t.hist.length > t.N) t.hist.pop();
         for (let i = 0; i < t.N; i++) { const v = t.hist[Math.min(i, t.hist.length - 1)]; t.pos.set([v.x, v.y, v.z], i * 3); }
-        t.g.attributes.position.needsUpdate = true; t.line.material.opacity = 0.5 * w1;
+        t.g.attributes.position.needsUpdate = true; t.line.material.opacity = 0.5 * o1;
       });
-    }
+      // live knee flexion from the rig
+      knee.hip.getWorldPosition(tmp); knee.knee.getWorldPosition(tmp2); knee.foot.getWorldPosition(tmp3);
+      tmp.sub(tmp2).normalize(); tmp3.sub(tmp2).normalize();
+      hud.knee = Math.round(180 - THREE.MathUtils.radToDeg(Math.acos(Math.min(1, Math.max(-1, tmp.dot(tmp3))))));
+      const hw = smooth(0.6, 1, w1);
+      [knee.head, knee.knee, knee.ankle].forEach((b, i) => { b.getWorldPosition(tmp); place(3 + i, tmp, IDENT, hw); });
+    } else { hud[3].o = hud[4].o = hud[5].o = 0; }
 
-    // c) circuit
-    chip.visible = w2 > 0.01;
+    // c) circuit: drops in from above, tilts from plan view into perspective
+    chip.visible = o2 > 0.01;
     if (chip.visible) {
       circuit.update(time, dt);
-      circuit.mats.forEach(m => { m.opacity = m.userData.base * w2; });
-      chipShadow.material.opacity = w2;
-      chip.scale.setScalar(0.78 + 0.08 * w2);
-      chipModel.rotation.set(0.92 - mouse.y * 0.18, -0.5 + time * 0.1 + mouse.x * 0.5, 0);
-    }
+      circuit.mats.forEach(m => { m.opacity = m.userData.base * o2; });
+      chipShadow.material.opacity = o2;
+      chip.scale.setScalar(0.95 * (1.3 - 0.3 * e2));
+      chipModel.rotation.set(1.22 - lp2 * 0.5 - mouse.y * 0.12, -0.9 + lp2 * 1.2 + time * 0.03 + mouse.x * 0.35, 0);
+      chip.updateMatrixWorld(true);
+      const hw = smooth(0.6, 1, w2);
+      CHIP_PTS.forEach((v, i) => place(6 + i, v, circuit.group.matrixWorld, hw));
+    } else { hud[6].o = hud[7].o = hud[8].o = 0; }
+
     renderer.render(scene, camera);
+    opts.onHud?.(hud);
   });
 
   return { setProgress(p) { progress = p; } };

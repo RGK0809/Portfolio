@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=30">
+  <link rel="stylesheet" href="css/style.css?v=31">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -202,35 +202,52 @@
       </div>
     </section>
 
-    <!-- ═════════ LAB (clean 3D, pinned) ═════════ -->
+    <!-- ═════════ LAB (full-bleed 3D stage, pinned) ═════════ -->
     <section class="lab grid-paper" id="lab" data-hover-label="move">
       <div class="lab-pin">
-        <div class="lab-canvas" id="labCanvas" aria-hidden="true"></div>
-        <div class="wrap lab-copy">
+        <div class="lab-canvas" id="labCanvas" aria-hidden="true">
+          <div class="lab-word"><span class="lw is-on">Cortex</span><span class="lw">Motion</span><span class="lw">Circuit</span></div>
+          <div class="lab-hud" id="labHud">
+            <div class="hud r"><i></i><b></b><span>FP1 · frontal</span></div>
+            <div class="hud l"><i></i><b></b><span>C3 · motor cortex · μ</span></div>
+            <div class="hud r"><i></i><b></b><span>O1 · occipital · α 10 Hz</span></div>
+            <div class="hud r"><i></i><b></b><span>Head · 18 markers</span></div>
+            <div class="hud l"><i></i><b></b><span>R knee θ <em data-live="knee">0</em>°</span></div>
+            <div class="hud r"><i></i><b></b><span>L ankle · trajectory</span></div>
+            <div class="hud l"><i></i><b></b><span>KR-32 · 32-bit MCU</span></div>
+            <div class="hud r"><i></i><b></b><span>Status LED · activity</span></div>
+            <div class="hud r"><i></i><b></b><span>40 I/O · 3.3 V logic</span></div>
+          </div>
+        </div>
+        <div class="lab-top wrap">
           <p class="label mono"><span>04</span> Motion lab</p>
+          <div class="lab-count"><b id="labIdx">01</b><span class="mono">/ 03</span></div>
+        </div>
+        <div class="lab-card">
           <div class="lab-steps">
             <div class="lab-step is-on" data-step="0">
-              <p class="mono lab-fig">Fig. 02a — Cortex study</p>
-              <h2 class="h2">The brain, <em>in three dimensions</em></h2>
-              <p class="lab-text">EEG and fNIRS read the cortex from the outside. Electrodes on a 10–20 layout pulse with activity while the readout below streams brain waves — move your cursor to turn the study under the light.</p>
+              <p class="mono lab-fig">Fig. 02a — Cortex · 19 electrodes</p>
+              <h2 class="h2">The brain, <em>listened to</em></h2>
+              <p class="lab-text">EEG and fNIRS read the cortex from the outside. Electrodes on a 10–20 layout pulse with activity while the readout streams live brain waves.</p>
             </div>
             <div class="lab-step" data-step="1">
-              <p class="mono lab-fig">Fig. 02b — Gait study · 18 markers</p>
-              <h2 class="h2">Bodies, <em>measured in motion</em></h2>
-              <p class="lab-text">A running figure driven by real motion-capture data, tracked by red markers at every joint, with muscle activity and joint angles on the readout — the OptiTrack and EMG work I do at IISc.</p>
+              <p class="mono lab-fig">Fig. 02b — Gait · 18 markers</p>
+              <h2 class="h2">Bodies, <em>in motion</em></h2>
+              <p class="lab-text">A runner driven by real motion-capture data, tracked at every joint, with muscle activity and the live knee angle on the readout — my OptiTrack and EMG work.</p>
             </div>
             <div class="lab-step" data-step="2">
-              <p class="mono lab-fig">Fig. 02c — Circuit study · 40 lines</p>
-              <h2 class="h2">Circuits, <em>carrying the signal</em></h2>
-              <p class="lab-text">Every recording starts as current in copper. Pulses race along the traces into a microcontroller while the bus is decoded below — the ESP32 boards, PCBs and PLCs behind my embedded work.</p>
+              <p class="mono lab-fig">Fig. 02c — Circuit · 40 lines</p>
+              <h2 class="h2">Current, <em>through copper</em></h2>
+              <p class="lab-text">Pulses race along the traces into a microcontroller while the bus is decoded live — the ESP32 boards, PCBs and PLCs behind my embedded work.</p>
             </div>
           </div>
-          <div class="lab-progress mono"><span class="lp-a">Fig. 02<b id="labIdx">a</b></span><span class="lp-bar"><i id="labBar"></i></span><span class="lp-b">cortex · gait · circuit</span></div>
+          <div class="lab-segs mono"><span><i></i>Cortex</span><span><i></i>Motion</span><span><i></i>Circuit</span></div>
         </div>
-        <div class="wrap lab-readout" aria-hidden="true">
-          <div class="scope-head mono"><span><span class="live-dot"></span> Readout · <b id="scopeName">EEG · 256 Hz</b></span><span id="scopeUnit">50 µV / div</span></div>
+        <div class="lab-readout" aria-hidden="true">
+          <div class="scope-head mono"><span><span class="live-dot"></span> <b id="scopeName">EEG · 256 Hz</b></span><span id="scopeUnit">50 µV / div</span></div>
           <canvas id="labScope"></canvas>
         </div>
+        <p class="lab-hint mono" aria-hidden="true">Scroll to advance · move to turn</p>
       </div>
     </section>
 
@@ -383,6 +400,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script type="module" src="js/main.js?v=30"></script>
+  <script type="module" src="js/main.js?v=31"></script>
 </body>
 </html>

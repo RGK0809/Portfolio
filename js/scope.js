@@ -12,7 +12,7 @@ const bump = (x, c, w) => { let d = Math.abs(x - c); d = Math.min(d, 1 - d); ret
 export function initScope(canvas, nameEl, unitEl) {
   const ctx = canvas.getContext('2d');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const PX_PER_S = 150, LABEL_W = 78, GAP = 26;
+  const PX_PER_S = 120, LABEL_W = 62, GAP = 22;
   let W = 0, H = 0, dpr = 1, plotW = 0, bufs = [], head = 0, simT = 0, mode = 0, visible = false, last = performance.now();
   const noise = [0, 0, 0, 0];
   const rnd = () => Math.random();
