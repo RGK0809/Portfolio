@@ -149,7 +149,7 @@ export async function initPortrait(canvas, src) {
     const visW = visH * camera.aspect;
     let s, x, y;
     if (w <= 820) { s = Math.min(1, (visW * 1.0) / S); x = 0; y = visH / 2 - (S * s) / 2 - visH * 0.06; }
-    else { s = Math.min(1.05, visH / S); x = visW / 2 - (S * s) / 2 - visW * 0.02; y = -visH * 0.02; }
+    else { s = Math.min(1.05, visH / S, (visW * 0.56) / S); x = visW / 2 - (S * s) / 2 - visW * 0.02; y = -visH * 0.02; }
     group.position.set(x, y, 0);
     group.scale.setScalar(s);
     const spacingPx = (S / N) * s * (h / visH);

@@ -1,5 +1,5 @@
-import { initPortrait } from './portrait.js?v=4';
-import { initLab } from './lab.js?v=4';
+import { initPortrait } from './portrait.js?v=5';
+import { initLab } from './lab.js?v=5';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
