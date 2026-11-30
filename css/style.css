@@ -21,7 +21,7 @@
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --ease: cubic-bezier(.16, 1, .3, 1);
   --pad: clamp(16px, 3.2vw, 48px);
-  --grade: grayscale(.45) sepia(.28) saturate(1.1) contrast(1.06) brightness(.82);
+  --grade: grayscale(.38) sepia(.24) saturate(1.06) contrast(1.1) brightness(.88);
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -117,6 +117,7 @@ strong { font-weight: 500; color: var(--ivory); }
 
 /* ---------- hero ---------- */
 #portrait { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+#gl { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3; pointer-events: none; }
 main { position: relative; z-index: 2; }
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 640px; padding: 0 var(--pad) clamp(28px, 4vw, 56px); display: flex; flex-direction: column; justify-content: flex-end; }
 .hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 70% at 72% 45%, rgba(207, 167, 90, .08), transparent 70%); }
@@ -242,6 +243,9 @@ main { position: relative; z-index: 2; }
 .band-media img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }
 .band-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(14, 13, 11, .85) 0%, rgba(14, 13, 11, .35) 50%, rgba(14, 13, 11, .05) 100%), linear-gradient(0deg, var(--bg) 0%, transparent 22%, transparent 78%, var(--bg) 100%); }
 .band-media img { filter: grayscale(.25) sepia(.4) saturate(1.2) contrast(1.12) brightness(1.05); }
+/* a warm soft-light wash ties the full-bleed photos into the brass palette */
+.band-media::before, .contact-media::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: soft-light;
+  background: radial-gradient(70% 80% at 70% 40%, rgba(236, 210, 154, .35), rgba(143, 109, 48, .25) 60%, rgba(14, 13, 11, .2)); }
 .band-quote { position: relative; z-index: 1; padding: 0 var(--pad); font-size: clamp(46px, 7.6vw, 130px); line-height: .98; letter-spacing: -.03em; display: flex; flex-direction: column; }
 .bq-line { display: block; white-space: nowrap; will-change: transform; }
 .research-grid { display: grid; grid-template-columns: 1.3fr .7fr; gap: clamp(30px, 6vw, 100px); align-items: end; }
@@ -297,7 +301,7 @@ main { position: relative; z-index: 2; }
 .mail-link { font-family: var(--serif); font-size: clamp(30px, 5vw, 80px); line-height: 1; letter-spacing: -.02em; overflow-wrap: anywhere; display: inline-block; transition: color .4s; }
 .mail-link em { color: var(--brass); font-style: normal; }
 .mail-link:hover { color: var(--brass-hi); font-style: italic; }
-.copy-btn { padding: 10px 20px; border: 1px solid var(--line-2); border-radius: 999px; transition: background .4s, color .4s, border-color .4s; }
+.copy-btn { min-height: 44px; padding: 12px 22px; border: 1px solid var(--line-2); border-radius: 999px; transition: background .4s, color .4s, border-color .4s; }
 .copy-btn:hover { background: var(--brass); color: var(--bg); border-color: var(--brass); }
 .contact-links { display: flex; flex-wrap: wrap; gap: 14px 36px; padding: 28px 0 clamp(80px, 10vw, 130px); }
 .contact-links a { position: relative; color: var(--ivory-2); transition: color .3s; }

@@ -101,6 +101,7 @@ export async function initPortrait(canvas, src) {
     else { size = Math.min(visH * 1.0, visW * 0.56); x = visW / 2 - size / 2 + visW * 0.01; y = -visH * 0.02; }
     photo.scale.set(size, size, 1);
     photo.position.set(x, y, 0);
+    photo.userData.base = { x, y };
   }
   resize();
   window.addEventListener('resize', resize);
@@ -127,7 +128,8 @@ export async function initPortrait(canvas, src) {
     bokeh.material.uniforms.uFade.value = Math.min(1, reveal * 1.5) * (1 - uniforms.uScroll.value);
     vel *= 0.92; uniforms.uVel.value = vel;
     par.x += (par.tx - par.x) * Math.min(1, dt * 2.5); par.y += (par.ty - par.y) * Math.min(1, dt * 2.5);
-    photo.rotation.y = par.x * 0.08; photo.rotation.x = -par.y * 0.05;
+    photo.rotation.y = par.x * 0.16; photo.rotation.x = -par.y * 0.1;
+    photo.position.set(photo.userData.base.x + par.x * 0.14, photo.userData.base.y + par.y * 0.08, 0);
     bokeh.position.set(par.x * 0.6, par.y * 0.4, 0);
     ray.setFromCamera(ndc, camera);
     const hit = ray.intersectObject(photo)[0];

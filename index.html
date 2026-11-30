@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=12">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -80,6 +80,8 @@
 
   <!-- Hero portrait (WebGL) -->
   <canvas id="portrait" aria-hidden="true"></canvas>
+  <!-- WebGL gallery: topic photos rendered as live 3D planes -->
+  <canvas id="gl" aria-hidden="true"></canvas>
 
   <main>
     <!-- ═════════ HERO ═════════ -->
@@ -91,7 +93,7 @@
         <span class="dim">Open to research &amp; PhD roles</span>
       </div>
       <div class="hero-bottom">
-        <h1 class="hero-title" aria-label="Engineering the human signal">
+        <h1 class="hero-title" data-depth="10" aria-label="Engineering the human signal">
           <span class="line"><span class="li">Engineering</span></span>
           <span class="line"><span class="li">the human</span></span>
           <span class="line"><span class="li"><em class="brass-text">signal.</em></span></span>
@@ -111,7 +113,7 @@
         <p class="statement" data-fill>I'm an electronics &amp; instrumentation engineer who turns <em>muscle, brain and movement</em> into insight — recording EMG and motion capture at IISc, building pipelines that read the brain through light, and wiring sensors into systems that <em>think.</em></p>
         <div class="about-grid">
           <figure class="about-photo">
-            <div class="about-photo-inner"><img src="assets/portrait.jpg" alt="Karthikeya Ramisetti" width="1400" height="1400" loading="lazy"></div>
+            <div class="about-photo-inner" data-gl-box><img data-gl src="assets/portrait.jpg" alt="Karthikeya Ramisetti" width="1400" height="1400" loading="lazy"></div>
             <figcaption class="mono">K. Ramisetti — IISc Bangalore, 2026</figcaption>
           </figure>
           <div class="about-copy">
@@ -124,10 +126,10 @@
           </div>
         </div>
         <div class="stats">
-          <div class="stat"><span class="stat-num serif" data-count="9.45" data-decimals="2">0</span><span class="mono">B.Tech GPA / 10</span></div>
-          <div class="stat"><span class="stat-num serif" data-count="3000" data-suffix="+">0</span><span class="mono">Lines — fNIRS pipeline</span></div>
-          <div class="stat"><span class="stat-num serif" data-count="40" data-suffix="+">0</span><span class="mono">Papers reviewed</span></div>
-          <div class="stat"><span class="stat-num serif" data-count="3">0</span><span class="mono">Top research institutes</span></div>
+          <div class="stat"><span class="stat-num serif" data-depth="8" data-count="9.45" data-decimals="2">0</span><span class="mono">B.Tech GPA / 10</span></div>
+          <div class="stat"><span class="stat-num serif" data-depth="8" data-count="3000" data-suffix="+">0</span><span class="mono">Lines — fNIRS pipeline</span></div>
+          <div class="stat"><span class="stat-num serif" data-depth="8" data-count="40" data-suffix="+">0</span><span class="mono">Papers reviewed</span></div>
+          <div class="stat"><span class="stat-num serif" data-depth="8" data-count="3">0</span><span class="mono">Top research institutes</span></div>
         </div>
       </div>
     </section>
@@ -141,39 +143,39 @@
       <div class="stack wrap">
         <article class="card" style="--i:0">
           <div class="card-text">
-            <span class="card-num serif">01</span>
+            <span class="card-num serif" data-depth="22">01</span>
             <h3>Biomedical signal processing</h3>
             <p>EMG, EEG and fNIRS acquisition and analysis — filtering, ICA and wavelet artifact rejection, feature extraction.</p>
             <ul class="tags mono"><li>Delsys EMG</li><li>MNE-Python</li><li>SciPy</li><li>MATLAB</li></ul>
           </div>
-          <figure class="card-media"><img src="https://images.unsplash.com/photo-1776761916500-f639da084b7b?w=1600&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1776761916500-f639da084b7b?w=800&q=78&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1776761916500-f639da084b7b?w=1600&q=78&auto=format&fit=crop 1600w" alt="A wearable biosensor attached to a person's arm" loading="lazy" decoding="async"></figure>
+          <figure class="card-media"><img data-gl data-gl-color="#15130f" src="https://images.unsplash.com/photo-1776761916500-f639da084b7b?w=1600&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1776761916500-f639da084b7b?w=800&q=78&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1776761916500-f639da084b7b?w=1600&q=78&auto=format&fit=crop 1600w" alt="A wearable biosensor attached to a person's arm" loading="lazy" decoding="async"></figure>
         </article>
         <article class="card" style="--i:1">
           <div class="card-text">
-            <span class="card-num serif">02</span>
+            <span class="card-num serif" data-depth="22">02</span>
             <h3>Biomechanics &amp; motion capture</h3>
             <p>OptiTrack calibration, marker sets, skeleton tracking, gap filling, gait events and joint kinematics.</p>
             <ul class="tags mono"><li>OptiTrack Motive</li><li>Mokka</li><li>C3D</li><li>Gait analysis</li></ul>
           </div>
-          <figure class="card-media"><img src="https://images.unsplash.com/photo-1525426250015-4e6473cdbf17?w=1600&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1525426250015-4e6473cdbf17?w=800&q=78&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1525426250015-4e6473cdbf17?w=1600&q=78&auto=format&fit=crop 1600w" alt="Long-exposure photograph tracing a dancer's movement in light" loading="lazy" decoding="async"></figure>
+          <figure class="card-media"><img data-gl data-gl-color="#15130f" src="https://images.unsplash.com/photo-1525426250015-4e6473cdbf17?w=1600&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1525426250015-4e6473cdbf17?w=800&q=78&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1525426250015-4e6473cdbf17?w=1600&q=78&auto=format&fit=crop 1600w" alt="Long-exposure photograph tracing a dancer's movement in light" loading="lazy" decoding="async"></figure>
         </article>
         <article class="card" style="--i:2">
           <div class="card-text">
-            <span class="card-num serif">03</span>
+            <span class="card-num serif" data-depth="22">03</span>
             <h3>AI &amp; computer vision</h3>
             <p>Machine-learning and computer-vision models, with tooling that turns raw experimental data into results.</p>
             <ul class="tags mono"><li>Python</li><li>OpenCV</li><li>Machine learning</li></ul>
           </div>
-          <figure class="card-media"><img src="https://images.unsplash.com/photo-1470338229081-eb5980be28c9?w=1600&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1470338229081-eb5980be28c9?w=800&q=78&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1470338229081-eb5980be28c9?w=1600&q=78&auto=format&fit=crop 1600w" alt="Close-up of a camera lens" loading="lazy" decoding="async"></figure>
+          <figure class="card-media"><img data-gl data-gl-color="#15130f" src="https://images.unsplash.com/photo-1470338229081-eb5980be28c9?w=1600&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1470338229081-eb5980be28c9?w=800&q=78&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1470338229081-eb5980be28c9?w=1600&q=78&auto=format&fit=crop 1600w" alt="Close-up of a camera lens" loading="lazy" decoding="async"></figure>
         </article>
         <article class="card" style="--i:3">
           <div class="card-text">
-            <span class="card-num serif">04</span>
+            <span class="card-num serif" data-depth="22">04</span>
             <h3>Embedded systems &amp; automation</h3>
             <p>ESP32 sensor networks with real-time cloud dashboards, Siemens PLC ladder logic, SCADA and PCB design.</p>
             <ul class="tags mono"><li>ESP32</li><li>MQTT</li><li>Siemens PLC</li><li>TIA Portal</li></ul>
           </div>
-          <figure class="card-media"><img src="https://images.unsplash.com/photo-1617839625591-e5a789593135?w=1600&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1617839625591-e5a789593135?w=800&q=78&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1617839625591-e5a789593135?w=1600&q=78&auto=format&fit=crop 1600w" alt="Macro photograph of a gold printed circuit board" loading="lazy" decoding="async"></figure>
+          <figure class="card-media"><img data-gl data-gl-color="#15130f" src="https://images.unsplash.com/photo-1617839625591-e5a789593135?w=1600&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1617839625591-e5a789593135?w=800&q=78&auto=format&fit=crop 800w, https://images.unsplash.com/photo-1617839625591-e5a789593135?w=1600&q=78&auto=format&fit=crop 1600w" alt="Macro photograph of a gold printed circuit board" loading="lazy" decoding="async"></figure>
         </article>
       </div>
     </section>
@@ -216,7 +218,7 @@
     <!-- ═════════ INTERLUDE (3D brass sculpture) ═════════ -->
     <section class="interlude" id="interlude" data-hover-label="drag" data-bg="#0b0a08">
       <div class="sculpture" id="sculpture" aria-hidden="true"></div>
-      <div class="interlude-copy">
+      <div class="interlude-copy" data-depth="18">
         <p class="label mono"><span>04</span> Craft</p>
         <h2 class="h2" data-split>Precision, <em>in motion</em></h2>
       </div>
@@ -232,9 +234,9 @@
         </div>
         <div class="exp-track" id="expTrack">
           <article class="exp-card current">
-            <figure class="exp-media"><img src="https://images.unsplash.com/photo-1715866734224-0b9eb2ac5fd6?w=900&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1715866734224-0b9eb2ac5fd6?w=450&q=78&auto=format&fit=crop 450w, https://images.unsplash.com/photo-1715866734224-0b9eb2ac5fd6?w=900&q=78&auto=format&fit=crop 900w" alt="Researchers fitting an EEG electrode cap" loading="lazy" decoding="async"></figure>
+            <figure class="exp-media"><img data-gl data-gl-color="#15130f" data-gl-fade="0,0,0,0.55" src="https://images.unsplash.com/photo-1715866734224-0b9eb2ac5fd6?w=900&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1715866734224-0b9eb2ac5fd6?w=450&q=78&auto=format&fit=crop 450w, https://images.unsplash.com/photo-1715866734224-0b9eb2ac5fd6?w=900&q=78&auto=format&fit=crop 900w" alt="Researchers fitting an EEG electrode cap" loading="lazy" decoding="async"></figure>
             <div class="exp-body">
-              <div class="exp-top"><span class="exp-n serif">01</span><span class="mono exp-date"><span class="live-dot"></span> May 2026 — Present</span></div>
+              <div class="exp-top"><span class="exp-n serif" data-depth="12">01</span><span class="mono exp-date"><span class="live-dot"></span> May 2026 — Present</span></div>
               <h3>Project Assistant</h3>
               <p class="exp-org">Indian Institute of Science (IISc) · Biomechanics, EMG &amp; AI research</p>
               <ul>
@@ -245,9 +247,9 @@
             </div>
           </article>
           <article class="exp-card">
-            <figure class="exp-media"><img src="https://images.unsplash.com/photo-1715866420139-c33e0c0932ae?w=900&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1715866420139-c33e0c0932ae?w=450&q=78&auto=format&fit=crop 450w, https://images.unsplash.com/photo-1715866420139-c33e0c0932ae?w=900&q=78&auto=format&fit=crop 900w" alt="A person wearing a consumer EEG headband" loading="lazy" decoding="async"></figure>
+            <figure class="exp-media"><img data-gl data-gl-color="#15130f" data-gl-fade="0,0,0,0.55" src="https://images.unsplash.com/photo-1715866420139-c33e0c0932ae?w=900&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1715866420139-c33e0c0932ae?w=450&q=78&auto=format&fit=crop 450w, https://images.unsplash.com/photo-1715866420139-c33e0c0932ae?w=900&q=78&auto=format&fit=crop 900w" alt="A person wearing a consumer EEG headband" loading="lazy" decoding="async"></figure>
             <div class="exp-body">
-              <div class="exp-top"><span class="exp-n serif">02</span><span class="mono exp-date">Dec 2025 — Mar 2026</span></div>
+              <div class="exp-top"><span class="exp-n serif" data-depth="12">02</span><span class="mono exp-date">Dec 2025 — Mar 2026</span></div>
               <h3>Project Engineering Intern</h3>
               <p class="exp-org">IISc · Biosignal instrumentation &amp; human motion analysis</p>
               <ul>
@@ -258,9 +260,9 @@
             </div>
           </article>
           <article class="exp-card">
-            <figure class="exp-media"><img src="https://images.unsplash.com/photo-1675602488512-bdd631490fcb?w=900&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1675602488512-bdd631490fcb?w=450&q=78&auto=format&fit=crop 450w, https://images.unsplash.com/photo-1675602488512-bdd631490fcb?w=900&q=78&auto=format&fit=crop 900w" alt="Close-up of a microcontroller on a circuit board" loading="lazy" decoding="async"></figure>
+            <figure class="exp-media"><img data-gl data-gl-color="#15130f" data-gl-fade="0,0,0,0.55" src="https://images.unsplash.com/photo-1675602488512-bdd631490fcb?w=900&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1675602488512-bdd631490fcb?w=450&q=78&auto=format&fit=crop 450w, https://images.unsplash.com/photo-1675602488512-bdd631490fcb?w=900&q=78&auto=format&fit=crop 900w" alt="Close-up of a microcontroller on a circuit board" loading="lazy" decoding="async"></figure>
             <div class="exp-body">
-              <div class="exp-top"><span class="exp-n serif">03</span><span class="mono exp-date">May 2025 — Jul 2025</span></div>
+              <div class="exp-top"><span class="exp-n serif" data-depth="12">03</span><span class="mono exp-date">May 2025 — Jul 2025</span></div>
               <h3>Research Intern</h3>
               <p class="exp-org">IIT Bhubaneswar · AI, IoT &amp; industrial automation</p>
               <ul>
@@ -271,9 +273,9 @@
             </div>
           </article>
           <article class="exp-card">
-            <figure class="exp-media"><img src="https://images.unsplash.com/photo-1783419482520-2f8b80a40369?w=900&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1783419482520-2f8b80a40369?w=450&q=78&auto=format&fit=crop 450w, https://images.unsplash.com/photo-1783419482520-2f8b80a40369?w=900&q=78&auto=format&fit=crop 900w" alt="Industrial electrical control panel with PLC modules" loading="lazy" decoding="async"></figure>
+            <figure class="exp-media"><img data-gl data-gl-color="#15130f" data-gl-fade="0,0,0,0.55" src="https://images.unsplash.com/photo-1783419482520-2f8b80a40369?w=900&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1783419482520-2f8b80a40369?w=450&q=78&auto=format&fit=crop 450w, https://images.unsplash.com/photo-1783419482520-2f8b80a40369?w=900&q=78&auto=format&fit=crop 900w" alt="Industrial electrical control panel with PLC modules" loading="lazy" decoding="async"></figure>
             <div class="exp-body">
-              <div class="exp-top"><span class="exp-n serif">04</span><span class="mono exp-date">May 2024 — Jun 2024</span></div>
+              <div class="exp-top"><span class="exp-n serif" data-depth="12">04</span><span class="mono exp-date">May 2024 — Jun 2024</span></div>
               <h3>Research Intern</h3>
               <p class="exp-org">NIT Warangal (CCPD) · Automation &amp; control systems</p>
               <ul>
@@ -284,9 +286,9 @@
             </div>
           </article>
           <article class="exp-card">
-            <figure class="exp-media"><img src="https://images.unsplash.com/photo-1606206873764-fd15e242df52?w=900&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1606206873764-fd15e242df52?w=450&q=78&auto=format&fit=crop 450w, https://images.unsplash.com/photo-1606206873764-fd15e242df52?w=900&q=78&auto=format&fit=crop 900w" alt="Industrial robotic arm in a factory" loading="lazy" decoding="async"></figure>
+            <figure class="exp-media"><img data-gl data-gl-color="#15130f" data-gl-fade="0,0,0,0.55" src="https://images.unsplash.com/photo-1606206873764-fd15e242df52?w=900&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1606206873764-fd15e242df52?w=450&q=78&auto=format&fit=crop 450w, https://images.unsplash.com/photo-1606206873764-fd15e242df52?w=900&q=78&auto=format&fit=crop 900w" alt="Industrial robotic arm in a factory" loading="lazy" decoding="async"></figure>
             <div class="exp-body">
-              <div class="exp-top"><span class="exp-n serif">05</span><span class="mono exp-date">Oct 2022 — Apr 2023</span></div>
+              <div class="exp-top"><span class="exp-n serif" data-depth="12">05</span><span class="mono exp-date">Oct 2022 — Apr 2023</span></div>
               <h3>Production Intern</h3>
               <p class="exp-org">Lumirise Private Limited, Andhra Pradesh</p>
               <ul><li>Supported manufacturing operations and quality testing over 7 months.</li></ul>
@@ -300,7 +302,7 @@
     <!-- ═════════ RESEARCH (full-bleed band + papers) ═════════ -->
     <section class="research-band" data-bg="#0e0d0b" aria-label="Research">
       <figure class="band-media"><img src="https://images.unsplash.com/photo-1630959305606-3123a081dada?w=2000&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1630959305606-3123a081dada?w=1000&q=78&auto=format&fit=crop 1000w, https://images.unsplash.com/photo-1630959305606-3123a081dada?w=2000&q=78&auto=format&fit=crop 2000w" alt="Silhouette of a researcher at a microscope" loading="lazy" decoding="async"></figure>
-      <div class="band-quote serif"><span class="bq-line">Measure carefully.</span><span class="bq-line"><em class="brass-text">Then let the signal speak.</em></span></div>
+      <div class="band-quote serif" data-depth="26"><span class="bq-line">Measure carefully.</span><span class="bq-line"><em class="brass-text">Then let the signal speak.</em></span></div>
     </section>
     <section class="section research" id="research" data-bg="#0e0d0b">
       <div class="wrap research-grid">
@@ -320,7 +322,7 @@
             </article>
           </div>
         </div>
-        <figure class="research-media"><img src="https://images.unsplash.com/photo-1758691462668-046fd85ceac9?w=1200&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1758691462668-046fd85ceac9?w=600&q=78&auto=format&fit=crop 600w, https://images.unsplash.com/photo-1758691462668-046fd85ceac9?w=1200&q=78&auto=format&fit=crop 1200w" alt="A clinician reviewing a brain scan on a tablet" loading="lazy" decoding="async"></figure>
+        <figure class="research-media"><img data-gl src="https://images.unsplash.com/photo-1758691462668-046fd85ceac9?w=1200&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1758691462668-046fd85ceac9?w=600&q=78&auto=format&fit=crop 600w, https://images.unsplash.com/photo-1758691462668-046fd85ceac9?w=1200&q=78&auto=format&fit=crop 1200w" alt="A clinician reviewing a brain scan on a tablet" loading="lazy" decoding="async"></figure>
       </div>
     </section>
 
@@ -365,7 +367,7 @@
       <figure class="contact-media" aria-hidden="true"><img src="https://images.unsplash.com/photo-1525426250015-4e6473cdbf17?w=2000&q=78&auto=format&fit=crop" srcset="https://images.unsplash.com/photo-1525426250015-4e6473cdbf17?w=1000&q=78&auto=format&fit=crop 1000w, https://images.unsplash.com/photo-1525426250015-4e6473cdbf17?w=2000&q=78&auto=format&fit=crop 2000w" alt="" loading="lazy" decoding="async"></figure>
       <div class="wrap contact-inner">
         <p class="label mono"><span>09</span> Contact</p>
-        <h2 class="contact-title" data-split>Let's build something <em class="brass-text">human.</em></h2>
+        <h2 class="contact-title" data-depth="12" data-split>Let's build something <em class="brass-text">human.</em></h2>
         <p class="contact-sub">Open to research roles, PhD positions and engineering work in biomedical signal processing, biomechanics, AI and embedded systems.</p>
         <div class="contact-mail">
           <a href="mailto:ramesettikarthikeya@gmail.com" class="mail-link magnetic" data-hover-label="write">ramesettikarthikeya<em>@</em>gmail.com</a>
@@ -390,6 +392,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script type="module" src="js/main.js?v=9"></script>
+  <script type="module" src="js/main.js?v=12"></script>
 </body>
 </html>

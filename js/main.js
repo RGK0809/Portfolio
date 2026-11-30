@@ -1,5 +1,6 @@
-import { initPortrait } from './portrait.js?v=9';
-import { initSculpture } from './sculpture.js?v=9';
+import { initPortrait } from './portrait.js?v=12';
+import { initSculpture } from './sculpture.js?v=12';
+import { initGallery } from './gallery.js?v=12';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -71,6 +72,12 @@ const portraitReady = initPortrait($('#portrait'), 'assets/portrait.jpg').then(p
   portrait = p;
   if (!p) document.documentElement.classList.add('no-webgl');
 }).catch(() => document.documentElement.classList.add('no-webgl'));
+
+// ------------------------------------------------------------ WebGL gallery (topic photos as live 3D planes)
+let gallery = null;
+try { gallery = initGallery($('#gl')); } catch (e) { console.warn('gallery unavailable', e); }
+if (gallery) document.documentElement.classList.add('gl-gallery');
+lenis?.on('scroll', e => gallery?.setVelocity(e.velocity));
 
 // ------------------------------------------------------------ loader → intro
 function intro() {
@@ -226,6 +233,14 @@ if (fine && !reduced && hasGsap) {
     el.addEventListener('pointerenter', () => cur.classList.add('grow'));
     el.addEventListener('pointerleave', () => cur.classList.remove('grow'));
   });
+  // depth layers: headings, numerals and quotes drift against the cursor at different depths
+  const layers = $$('[data-depth]').map(el => ({ d: +el.dataset.depth,
+    x: gsap.quickTo(el, 'x', { duration: 1.2, ease: 'power3' }), y: gsap.quickTo(el, 'y', { duration: 1.2, ease: 'power3' }) }));
+  window.addEventListener('pointermove', e => {
+    const nx = e.clientX / window.innerWidth - 0.5, ny = e.clientY / window.innerHeight - 0.5;
+    layers.forEach(l => { l.x(-nx * l.d); l.y(-ny * l.d * 0.7); });
+  }, { passive: true });
+
   $$('.magnetic').forEach(el => {
     const mx = gsap.quickTo(el, 'x', { duration: 0.7, ease: 'elastic.out(1,0.35)' }), my = gsap.quickTo(el, 'y', { duration: 0.7, ease: 'elastic.out(1,0.35)' });
     el.addEventListener('pointermove', e => { const b = el.getBoundingClientRect(); mx((e.clientX - b.left - b.width / 2) * 0.25); my((e.clientY - b.top - b.height / 2) * 0.35); });
@@ -235,9 +250,10 @@ if (fine && !reduced && hasGsap) {
   // floating card: the project's photo plus its real figures, tilting with cursor speed
   const card = $('.hover-card'), cimg = card.querySelector('img');
   const px = gsap.quickTo(card, 'x', { duration: 0.8, ease: 'power3' }), py = gsap.quickTo(card, 'y', { duration: 0.8, ease: 'power3' });
-  const pr = gsap.quickTo(card, 'rotate', { duration: 0.9, ease: 'power3' });
-  let lastX = 0;
-  window.addEventListener('pointermove', e => { px(e.clientX + 30); py(e.clientY - 150); pr(Math.max(-7, Math.min(7, (e.clientX - lastX) * 0.35))); lastX = e.clientX; }, { passive: true });
+  // tilt follows cursor speed (smoothed on the ticker — quickTo can't drive rotation)
+  let lastX = 0, rot = 0, rotT = 0;
+  gsap.ticker.add(() => { rotT *= 0.9; rot += (rotT - rot) * 0.12; gsap.set(card, { rotation: rot }); });
+  window.addEventListener('pointermove', e => { px(e.clientX + 30); py(e.clientY - 150); rotT = Math.max(-7, Math.min(7, (e.clientX - lastX) * 0.35)); lastX = e.clientX; }, { passive: true });
   $$('.work-row').forEach(row => { const pre = new Image(); pre.src = row.dataset.img; });   // warm the cache
   $$('.work-row').forEach(row => {
     row.addEventListener('pointerenter', () => {

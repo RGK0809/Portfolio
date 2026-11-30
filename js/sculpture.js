@@ -76,6 +76,15 @@ export function initSculpture(container) {
   const mesh = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, isMobile ? 28 : 56), mat);
   scene.add(mesh);
 
+  // follow the cursor anywhere on the page: the form leans toward it and the key light tracks it,
+  // so the highlights slide across the brass as you move
+  const follow = { x: 0, y: 0, tx: 0, ty: 0 };
+  window.addEventListener('pointermove', e => {
+    const r = container.getBoundingClientRect();
+    follow.tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width - 0.5));
+    follow.ty = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height - 0.5));
+  }, { passive: true });
+
   // drag to rotate, with inertia
   let rotY = 0, rotX = 0.2, vy = 0.0025, dragging = false, lx = 0, ly = 0, hover = 0, scrollP = 0;
   container.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; container.setPointerCapture(e.pointerId); });
@@ -108,7 +117,11 @@ export function initSculpture(container) {
     uniforms.uFreq.value = 0.7 + scrollP * 0.35;
     if (!dragging) vy += (0.0025 - vy) * 0.03;
     rotY += vy;
-    mesh.rotation.set(rotX, rotY, 0);
+    follow.x += (follow.tx - follow.x) * Math.min(1, dt * 2.5);
+    follow.y += (follow.ty - follow.y) * Math.min(1, dt * 2.5);
+    mesh.rotation.set(rotX + follow.y * 0.5, rotY + follow.x * 0.8, 0);
+    mesh.position.set(follow.x * 0.45, -follow.y * 0.3, 0);
+    key.position.set(3 + follow.x * 7, 4 - follow.y * 7, 5);
     renderer.render(scene, camera);
   });
   return { setScroll(p) { scrollP = p; } };
