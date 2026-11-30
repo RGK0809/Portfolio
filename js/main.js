@@ -108,12 +108,20 @@ function intro() {
 // ---------------------------------------------------------------- scroll animations
 if (hasGsap) {
   // section → 3D formation
-  $$('[data-scene]').forEach(sec => {
-    const l = LAYOUT[sec.dataset.scene];
-    if (!l || !scene) return;
-    ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 45%', onEnter: () => scene.setLayout(l), onEnterBack: () => scene.setLayout(l) });
-  });
-  if (scene) scene.setLayout(LAYOUT.hero);
+  // Always derive the formation from whichever section is active right now (not from enter events),
+  // so a layout shift while fonts/images load can't leave the scene stuck on the wrong shape.
+  if (scene) {
+    let current = null;
+    const syncScene = () => {
+      const active = sceneTriggers.filter(t => t.isActive);
+      const key = active.length ? active[active.length - 1].trigger.dataset.scene : 'hero';
+      if (key !== current && LAYOUT[key]) { current = key; scene.setLayout(LAYOUT[key]); }
+    };
+    const sceneTriggers = $$('[data-scene]').map(sec =>
+      ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 45%', onToggle: syncScene }));
+    ScrollTrigger.addEventListener('refresh', syncScene);
+    syncScene();
+  }
 
   // active nav link
   $$('.nav-links a').forEach(a => {
