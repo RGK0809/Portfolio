@@ -6,7 +6,7 @@ const MODES = [
   { name: 'EMG + kinematics · 2 kHz', unit: '1 mV · 20° / div', ch: ['EMG VL', 'EMG TA', 'Knee θ', 'Hip θ'] },
   { name: 'I²C + UART · 400 kHz', unit: '3.3 V logic', ch: ['SCL', 'SDA', 'UART TX', '3V3'] },
 ];
-const COLORS = ['#2f4bff', '#d7372a', '#2f4bff'];   // EEG = neural blue, EMG = muscle red, bus = electric blue
+const COLORS = ['#2f4bff', '#d7372a', '#e09a00'];   // EEG = neural blue, EMG = muscle red, bus = lightning amber
 const TAU = Math.PI * 2;
 const bump = (x, c, w) => { let d = Math.abs(x - c); d = Math.min(d, 1 - d); return Math.exp(-(d * d) / (2 * w * w)); };
 

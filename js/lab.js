@@ -80,7 +80,9 @@ function shadowTexture() {
 }
 
 const ACCENT = 0xd7372a;   // biosignal red: body, blood, muscle
-const BLUE = 0x2f4bff;     // electric blue: neural and electrical signal
+const BLUE = 0x2f4bff;     // electric blue: neural signal
+const YELLOW = 0xffd21f;   // lightning yellow: current in copper
+const AMBER = 0xf0a000;
 const MARK = ['Head', 'Neck', 'Spine2', 'Hips', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand',
   'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot', 'LeftShoulder', 'RightShoulder'];
 const TRAIL = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot'];
@@ -128,7 +130,7 @@ function markingTexture() {
   g.fillStyle = 'rgba(236,235,230,0.82)'; g.font = '800 96px Archivo, "Arial Narrow", sans-serif'; g.fillText('ESP8266', 58, 296);
   g.fillStyle = 'rgba(236,235,230,0.5)'; g.font = '500 27px "IBM Plex Mono", monospace';
   g.fillText('SIGNAL · MOTION · MCU', 62, 350); g.fillText('IIT BBSR', 62, 392);
-  g.fillStyle = '#2f4bff'; g.fillRect(62, 422, 64, 6); g.fillStyle = '#d7372a'; g.fillRect(132, 422, 24, 6);
+  g.fillStyle = '#ffd21f'; g.fillRect(62, 422, 64, 6); g.fillStyle = '#d7372a'; g.fillRect(132, 422, 24, 6);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
@@ -199,7 +201,7 @@ function buildChip(capMat) {
   vias.forEach((v, i) => { m4.makeTranslation(v.x, 0.004, v.y); viaMesh.setMatrixAt(i, m4); });
   group.add(viaMesh);
 
-  // current pulses: electric-blue heads with tapering trails and a soft glow
+  // current pulses: yellow lightning heads with tapering amber trails and a soft glow
   const paths = traces.map(pts => { const sl = []; let L = 0; for (let i = 0; i < pts.length - 1; i++) { const l = pts[i].distanceTo(pts[i + 1]); sl.push(l); L += l; } return { pts, sl, L }; });
   const pulses = [];
   paths.forEach((p, i) => {
@@ -207,12 +209,42 @@ function buildChip(capMat) {
     for (let j = 0; j < n; j++) pulses.push({ p, speed: 0.75 + ((i * 13 + j * 7) % 10) * 0.06, phase: ((i * 0.37) + j / n) % 1, inbound: (i + j) % 4 !== 0 });
   });
   const TR = 10;
+  // hot head fading into an amber trail (per-instance colour)
   const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.024, 14).rotateX(-Math.PI / 2),
-    track(new THREE.MeshBasicMaterial({ color: BLUE, transparent: true, depthWrite: false, toneMapped: false })), pulses.length * TR);
-  const glows = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.46, 0.46).rotateX(-Math.PI / 2),
-    track(new THREE.MeshBasicMaterial({ map: glowTexture(47, 75, 255), transparent: true, depthWrite: false, toneMapped: false })), pulses.length);
+    track(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, toneMapped: false })), pulses.length * TR);
+  const cHead = new THREE.Color(0xfff6b8), cTail = new THREE.Color(AMBER), cTmp = new THREE.Color();
+  for (let i = 0; i < pulses.length * TR; i++) { cTmp.copy(cHead).lerp(cTail, (i % TR) / (TR - 1)); dots.setColorAt(i, cTmp); }
+  dots.instanceColor.needsUpdate = true;
+  const glows = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.62, 0.62).rotateX(-Math.PI / 2),
+    track(new THREE.MeshBasicMaterial({ map: glowTexture(255, 196, 0), transparent: true, depthWrite: false, toneMapped: false })), pulses.length);
   dots.frustumCulled = glows.frustumCulled = false; dots.renderOrder = 6; glows.renderOrder = 5;
-  group.add(glows, dots);
+  // lightning: crackling bolts rebuilt every frame as two ribbon layers (amber halo + bright yellow core)
+  const SEG = 7, QB = SEG + 1, MAXQ = pulses.length * QB;
+  const mkBolt = (color, opacity) => {
+    const g = new THREE.BufferGeometry(), pos = new Float32Array(MAXQ * 12), idx = [];
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    for (let q = 0; q < MAXQ; q++) { const b = q * 4; idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); }
+    g.setIndex(idx); g.setDrawRange(0, 0);
+    const m = new THREE.Mesh(g, track(new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false })));
+    m.frustumCulled = false;
+    return { g, pos, m };
+  };
+  const halo = mkBolt(AMBER, 0.6), core = mkBolt(YELLOW, 1);
+  halo.m.renderOrder = 7; core.m.renderOrder = 8;
+  const quad = (L, q, ax, az, bx, bz, w) => {
+    const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz) || 1;
+    const nx = -dz / len * w, nz = dx / len * w, ex = dx / len * w * 0.5, ez = dz / len * w * 0.5, P = L.pos, o = q * 12;
+    P[o] = ax - ex + nx; P[o + 1] = 0.009; P[o + 2] = az - ez + nz;
+    P[o + 3] = ax - ex - nx; P[o + 4] = 0.009; P[o + 5] = az - ez - nz;
+    P[o + 6] = bx + ex + nx; P[o + 7] = 0.009; P[o + 8] = bz + ez + nz;
+    P[o + 9] = bx + ex - nx; P[o + 10] = 0.009; P[o + 11] = bz + ez - nz;
+  };
+  const hash = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  // energised core under the marking: brightens whenever current arrives at the pins
+  const coreGlowMat = track(new THREE.MeshBasicMaterial({ map: glowTexture(255, 196, 0), transparent: true, opacity: 0.2, depthWrite: false, toneMapped: false }));
+  const coreGlow = new THREE.Mesh(new THREE.PlaneGeometry(S * 0.95, S * 0.95), coreGlowMat);
+  coreGlow.rotation.x = -Math.PI / 2; coreGlow.position.y = Y0 + H + 0.002;
+  group.add(glows, dots, halo.m, core.m, coreGlow);
 
   const v2 = new THREE.Vector2(), mm = new THREE.Matrix4(), sc = new THREE.Vector3(), q = new THREE.Quaternion(), p3 = new THREE.Vector3();
   const at = (p, s) => {
@@ -224,7 +256,8 @@ function buildChip(capMat) {
   };
   let ledLevel = 0;
   function update(time, dt) {
-    let di = 0, arrivals = 0;
+    let di = 0, arrivals = 0, nq = 0;
+    const seed = Math.floor(time * 20);                    // bolts re-crackle 20 times a second
     pulses.forEach((u, pi) => {
       const cyc = u.p.L + 1.4, prog = (time * u.speed * 0.8 + u.phase * cyc) % cyc, live = prog <= u.p.L;
       const head = u.inbound ? u.p.L - prog : prog, dir = u.inbound ? 1 : -1;   // s runs from the pin outwards
@@ -237,10 +270,31 @@ function buildChip(capMat) {
         if (k === 0) { mm.compose(p3, q, sc); glows.setMatrixAt(pi, mm); }
       }
       if (u.inbound && live && head < 0.1) arrivals++;
+      // lightning bolt from the head back along the trace, jittered sideways, with an occasional fork
+      if (!live || head < 0 || head > u.p.L) return;
+      at(u.p, head); const hx = v2.x, hz = v2.y, fade = fadeAt(hx, hz);
+      if (fade < 0.05) return;
+      at(u.p, Math.max(0, Math.min(u.p.L, head + dir * 0.4))); const dx = v2.x - hx, dz = v2.y - hz, len = Math.hypot(dx, dz);
+      if (len < 0.05) return;
+      const nx = -dz / len, nz = dx / len;
+      let px = hx, pz = hz;
+      for (let k = 1; k <= SEG; k++) {
+        const f = k / SEG, j = k === SEG ? 0 : (hash(pi * 97 + seed * 13 + k) * 2 - 1) * 0.05 * Math.sin(f * Math.PI);
+        const x = hx + dx * f + nx * j, z = hz + dz * f + nz * j;
+        quad(halo, nq, px, pz, x, z, 0.017 * fade); quad(core, nq, px, pz, x, z, 0.006 * fade); nq++;
+        if (k === 3 && hash(pi * 7 + seed) > 0.55) {
+          const side = hash(pi * 3 + seed) > 0.5 ? 1 : -1, fx = x + nx * side * 0.07 + dx * 0.12, fz = z + nz * side * 0.07 + dz * 0.12;
+          quad(halo, nq, x, z, fx, fz, 0.012 * fade); quad(core, nq, x, z, fx, fz, 0.004 * fade); nq++;
+        }
+        px = x; pz = z;
+      }
     });
     dots.instanceMatrix.needsUpdate = true; glows.instanceMatrix.needsUpdate = true;
+    halo.g.setDrawRange(0, nq * 6); core.g.setDrawRange(0, nq * 6);
+    halo.g.attributes.position.needsUpdate = true; core.g.attributes.position.needsUpdate = true;
     ledLevel = arrivals ? 1 : Math.max(0.25, ledLevel - dt * 3);
     ledMat.opacity = ledLevel;
+    coreGlowMat.opacity = 0.12 + 0.45 * (ledLevel - 0.25);
   }
   return { group, mats, cap, update };
 }
@@ -332,10 +386,10 @@ export function initLab(container, opts = {}) {
     });
   });
 
-  // ---- c) circuit study (cross-section shows electric blue)
+  // ---- c) circuit study (cross-section shows lightning yellow)
   const chip = new THREE.Group(); chip.visible = false; stage.add(chip);
   const chipModel = new THREE.Group(); chip.add(chipModel);
-  const circuit = buildChip(capMat(BLUE, chipPlanes));
+  const circuit = buildChip(capMat(YELLOW, chipPlanes));
   circuit.mats.forEach(m => clip(m, chipPlanes));
   const chipShadow = mkShadow(2.4, 1); chipShadow.position.y = 0.001;
   chipModel.add(chipShadow, circuit.group);
@@ -399,7 +453,7 @@ export function initLab(container, opts = {}) {
       const useA = sA >= sB, s = useA ? sA : sB;
       scan.position.set(0, useA ? yA : yB, 0);
       scan.scale.setScalar(useA ? 1.9 : 2.6);
-      const col = useA ? ACCENT : BLUE;
+      const col = useA ? ACCENT : AMBER;
       sheetMat.color.setHex(col); rimMat.color.setHex(col);
       sheetMat.opacity = Math.min(1, s * 1.4); rimMat.opacity = Math.min(1, s * 1.6);
     }

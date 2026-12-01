@@ -1,5 +1,5 @@
-import { initLab, SCAN_A, SCAN_B } from './lab.js?v=32';
-import { initScope } from './scope.js?v=32';
+import { initLab, SCAN_A, SCAN_B } from './lab.js?v=33';
+import { initScope } from './scope.js?v=33';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

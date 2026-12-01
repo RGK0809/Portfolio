@@ -16,6 +16,9 @@
   --accent: #d7372a;
   --blue: #2f4bff;
   --blue-2: #8e9bff;
+  --yellow: #ffd21f;
+  --amber: #e9a000;
+  --amber-ink: #a87400;
   --display: 'Archivo', 'Arial Narrow', sans-serif;
   --serif: 'Instrument Serif', 'Times New Roman', serif;
   --sans: 'Inter Tight', system-ui, sans-serif;
@@ -321,6 +324,12 @@ strong { font-weight: 600; }
 /* chapter tints and the second accent (electric blue = neural / electrical signal, red = body) */
 .lw-blue { color: #e9ecff; }
 .lw-red { color: #fbe8e5; }
+.lw-yellow { color: #fff3c4; }
+.hud.yellow i { border-color: var(--amber); box-shadow: 0 0 0 4px rgba(255,210,31,.3); }
+.hud.yellow span { box-shadow: inset 3px 0 0 var(--yellow); }
+.lab-count b:nth-child(3) { color: var(--amber); }
+.lab-segs span:nth-child(3).on i::after { background: var(--amber); }
+.lab-step[data-step="2"] .lab-fig { color: var(--amber-ink); }
 .hud span { box-shadow: inset 3px 0 0 var(--accent); padding-left: 12px; }
 .hud.blue i { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(47,75,255,.14); }
 .hud.blue span { box-shadow: inset 3px 0 0 var(--blue); }
@@ -336,6 +345,10 @@ strong { font-weight: 600; }
 .loader-line span { background: linear-gradient(90deg, var(--accent), var(--blue-2)); }
 .mail-link::after { background: linear-gradient(90deg, var(--accent), var(--blue-2)); }
 .exp-card:nth-child(even) li::before { background: var(--blue); }
+/* electronics = lightning yellow */
+.card:nth-child(4) .card-num { -webkit-text-stroke-color: var(--amber); }
+.card:nth-child(4) .tags li { color: var(--amber-ink); }
+.work-row:nth-child(4), .work-row:nth-child(5) { --row: var(--amber); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1100px) { .skill-cols { grid-template-columns: repeat(3, 1fr); } }
