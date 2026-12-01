@@ -1,5 +1,5 @@
-import { initLab } from './lab.js?v=31';
-import { initScope } from './scope.js?v=31';
+import { initLab, SCAN_A, SCAN_B } from './lab.js?v=32';
+import { initScope } from './scope.js?v=32';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -82,31 +82,42 @@ $('#copyBtn').addEventListener('click', async e => {
 });
 
 // ------------------------------------------------------------ motion lab state
-let lab = null, scope = null, labProgress = 0, curStep = 0;
-const steps = $$('.lab-step'), labIdx = $('#labIdx'), words = $$('.lw'), segs = $$('.lab-segs span');
+// Every overlay below is a pure function of scroll progress, using the same scan windows as the 3D,
+// so chapter changes are scrubbed by the scroll instead of firing timed animations.
+let lab = null, scope = null, labProgress = 0, curStep = 0, isDesk = false;
+const steps = $$('.lab-step'), words = $$('.lw'), segs = $$('.lab-segs span'), roll = $('#labRoll');
 const hudEls = $$('.hud'), kneeEl = $('[data-live="knee"]');
-if (hasGsap) words.forEach((w, k) => gsap.set(w, { y: 0, yPercent: k === 0 ? 0 : 110 }));
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const MID_A = (SCAN_A[0] + SCAN_A[1]) / 2, MID_B = (SCAN_B[0] + SCAN_B[1]) / 2;
+if (hasGsap) words.forEach(w => gsap.set(w, { y: 0 }));
+const wordSet = hasGsap ? words.map(w => gsap.quickSetter(w, 'yPercent')) : [];
 const wordX = hasGsap ? gsap.quickSetter('.lab-word', 'xPercent') : () => {};
+const rollSet = hasGsap && roll ? gsap.quickSetter(roll, 'yPercent') : () => {};
 const setLab = p => {
   labProgress = p; lab?.setProgress(p);
-  segs.forEach((el, k) => el.style.setProperty('--f', clamp((p - k / 3) * 3, 0, 1).toFixed(3)));
+  const tA = sstep(SCAN_A[0], SCAN_A[1], p), tB = sstep(SCAN_B[0], SCAN_B[1], p);
+  // giant words travel down with the scan sheet: the old one leaves below, the new one drops in from above
+  if (wordSet.length) { wordSet[0](110 * tA); wordSet[1](-110 * (1 - tA) + 110 * tB); wordSet[2](-110 * (1 - tB)); }
   wordX((0.5 - p) * 10);
+  rollSet(-(tA + tB) * 100 / 3);
+  const f = [clamp(p / MID_A, 0, 1), clamp((p - MID_A) / (MID_B - MID_A), 0, 1), clamp((p - MID_B) / (1 - MID_B), 0, 1)];
+  segs.forEach((el, k) => el.style.setProperty('--f', f[k].toFixed(3)));
+  if (isDesk) {
+    const o = [1 - sstep(0.1, 0.5, tA), sstep(0.5, 0.9, tA) * (1 - sstep(0.1, 0.5, tB)), sstep(0.5, 0.9, tB)];
+    const dir = [1, tB > 0 ? 1 : -1, -1];
+    steps.forEach((el, k) => { el.style.opacity = o[k].toFixed(3); el.style.transform = 'translate3d(0,' + (dir[k] * 16 * (1 - o[k])).toFixed(1) + 'px,0)'; });
+  }
 };
 const showStep = i => {
   if (i === curStep) return;
-  const prev = curStep; curStep = i;
+  curStep = i;
   scope?.setMode(i);
-  if (labIdx) labIdx.textContent = '0' + (i + 1);
   steps.forEach(s => s.classList.toggle('is-on', +s.dataset.step === i));
   segs.forEach((el, k) => el.classList.toggle('on', k === i));
-  // giant chapter word rolls over
-  if (hasGsap && !reduced) {
-    const dir = i > prev ? 1 : -1;
-    gsap.to(words[prev], { yPercent: -110 * dir, duration: 1, ease: 'expo.inOut', overwrite: true });
-    gsap.fromTo(words[i], { yPercent: 110 * dir }, { yPercent: 0, duration: 1, ease: 'expo.inOut', overwrite: true });
-  } else words.forEach((w, k) => w.classList.toggle('is-on', k === i));
 };
+const stepAt = p => (p < MID_A ? 0 : p < MID_B ? 1 : 2);
 segs[0]?.classList.add('on');
+setLab(0);
 // HUD callouts follow the projected 3D anchor points
 let kneeT = 0;
 const onHud = h => {
@@ -124,26 +135,29 @@ if (hasGsap) {
   const mm = gsap.matchMedia();
   mm.add('(min-width: 901px)', () => {
     // lab: pinned; three chapters — cortex, gait, circuit
+    isDesk = true;
     const labST = ScrollTrigger.create({
-      trigger: '.lab', start: 'top top', end: '+=240%', pin: true, anticipatePin: 1, refreshPriority: 2,
-      onUpdate: s => { setLab(s.progress); showStep(s.progress < 1 / 3 ? 0 : s.progress < 2 / 3 ? 1 : 2); },
+      trigger: '.lab', start: 'top top', end: '+=300%', pin: true, refreshPriority: 2,
+      onUpdate: s => { setLab(s.progress); showStep(stepAt(s.progress)); },
     });
+    setLab(labST.progress);
     // appointments: horizontal track
     const track = $('#expTrack'), bar = $('#expProgress');
     const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
     const tween = gsap.to(track, {
       x: () => -dist(), ease: 'none',
-      scrollTrigger: { trigger: '.experience', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, anticipatePin: 1, invalidateOnRefresh: true, refreshPriority: 1,
+      scrollTrigger: { trigger: '.experience', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true, refreshPriority: 1,
         onUpdate: s => { bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; } },
     });
     ScrollTrigger.sort();
-    return () => { labST.kill(); tween.scrollTrigger?.kill(); tween.kill(); gsap.set(track, { clearProps: 'transform' }); };
+    return () => { isDesk = false; labST.kill(); tween.scrollTrigger?.kill(); tween.kill(); gsap.set(track, { clearProps: 'transform' }); };
   });
   mm.add('(max-width: 900px)', () => {
     // phones: the sticky 3D panel follows the chapters as their text scrolls underneath it
+    steps.forEach(el => { el.style.opacity = ''; el.style.transform = ''; });
     const st = ScrollTrigger.create({
       trigger: '.lab-steps', start: 'top 62%', end: 'bottom 62%',
-      onUpdate: s => { setLab(s.progress); showStep(s.progress < 1 / 3 ? 0 : s.progress < 2 / 3 ? 1 : 2); } });
+      onUpdate: s => { setLab(s.progress); showStep(stepAt(s.progress)); } });
     return () => st.kill();
   });
 }

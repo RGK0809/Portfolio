@@ -6,6 +6,7 @@ const MODES = [
   { name: 'EMG + kinematics · 2 kHz', unit: '1 mV · 20° / div', ch: ['EMG VL', 'EMG TA', 'Knee θ', 'Hip θ'] },
   { name: 'I²C + UART · 400 kHz', unit: '3.3 V logic', ch: ['SCL', 'SDA', 'UART TX', '3V3'] },
 ];
+const COLORS = ['#2f4bff', '#d7372a', '#2f4bff'];   // EEG = neural blue, EMG = muscle red, bus = electric blue
 const TAU = Math.PI * 2;
 const bump = (x, c, w) => { let d = Math.abs(x - c); d = Math.min(d, 1 - d); return Math.exp(-(d * d) / (2 * w * w)); };
 
@@ -13,6 +14,7 @@ export function initScope(canvas, nameEl, unitEl) {
   const ctx = canvas.getContext('2d');
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const PX_PER_S = 120, LABEL_W = 62, GAP = 22;
+  let cols = new Uint8Array(0);
   let W = 0, H = 0, dpr = 1, plotW = 0, bufs = [], head = 0, simT = 0, mode = 0, visible = false, last = performance.now();
   const noise = [0, 0, 0, 0];
   const rnd = () => Math.random();
@@ -60,12 +62,13 @@ export function initScope(canvas, nameEl, unitEl) {
     canvas.width = W * dpr; canvas.height = H * dpr;
     plotW = Math.max(10, W - LABEL_W);
     bufs = [0, 1, 2, 3].map(() => new Float32Array(plotW).fill(NaN));
+    cols = new Uint8Array(plotW).fill(mode);
     head = 0;
     if (reduced) prefill();
     draw();
   }
   function prefill() {
-    for (let x = 0; x < plotW; x++) { simT += 1 / PX_PER_S; for (let c = 0; c < 4; c++) bufs[c][x] = sample(mode, c, simT); }
+    for (let x = 0; x < plotW; x++) { simT += 1 / PX_PER_S; cols[x] = mode; for (let c = 0; c < 4; c++) bufs[c][x] = sample(mode, c, simT); }
   }
 
   function advance(dt) {
@@ -74,6 +77,7 @@ export function initScope(canvas, nameEl, unitEl) {
     n = Math.min(n, plotW);
     for (let i = 0; i < n; i++) {
       simT += 1 / PX_PER_S;
+      cols[head] = mode;
       for (let c = 0; c < 4; c++) {
         bufs[c][head] = sample(mode, c, simT);
         for (let g = 1; g <= GAP; g++) bufs[c][(head + g) % plotW] = NaN;
@@ -93,32 +97,34 @@ export function initScope(canvas, nameEl, unitEl) {
       // baseline + label
       ctx.strokeStyle = 'rgba(17,17,17,0.08)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(LABEL_W, Math.round(y0) + 0.5); ctx.lineTo(W, Math.round(y0) + 0.5); ctx.stroke();
-      ctx.fillStyle = c === 0 ? '#d7372a' : '#6b6b67';
+      ctx.fillStyle = c === 0 ? COLORS[mode] : '#6b6b67';
       ctx.fillText(MODES[mode].ch[c].toUpperCase(), 0, y0);
-      // trace
+      // trace, coloured by the mode each column was recorded in (old samples keep their colour)
       const b = bufs[c];
-      ctx.strokeStyle = '#111111'; ctx.lineWidth = 1.15; ctx.lineJoin = 'round';
-      ctx.beginPath();
-      let pen = false;
+      ctx.lineWidth = c < 2 ? 1.3 : 1.1; ctx.lineJoin = 'round';
+      let pen = false, cur = -1, px = 0, py = 0;
       for (let x = 0; x < plotW; x++) {
         const v = b[x];
-        if (Number.isNaN(v)) { pen = false; continue; }
+        if (Number.isNaN(v)) { if (pen) ctx.stroke(); pen = false; continue; }
         const y = y0 - Math.max(-1.2, Math.min(1.2, v)) * amp;
-        if (pen) ctx.lineTo(LABEL_W + x, y); else { ctx.moveTo(LABEL_W + x, y); pen = true; }
+        if (pen && cols[x] !== cur) { ctx.stroke(); pen = false; ctx.beginPath(); ctx.moveTo(LABEL_W + px, py); cur = cols[x]; ctx.strokeStyle = c < 2 ? COLORS[cur] : '#111111'; ctx.lineTo(LABEL_W + x, y); pen = true; }
+        else if (pen) ctx.lineTo(LABEL_W + x, y);
+        else { cur = cols[x]; ctx.strokeStyle = c < 2 ? COLORS[cur] : '#111111'; ctx.beginPath(); ctx.moveTo(LABEL_W + x, y); pen = true; }
+        px = x; py = y;
       }
-      ctx.stroke();
+      if (pen) ctx.stroke();
       // write head
       if (!reduced) {
         const hx = (head - 1 + plotW) % plotW, hv = b[hx];
         if (!Number.isNaN(hv)) {
           const y = y0 - Math.max(-1.2, Math.min(1.2, hv)) * amp;
-          ctx.fillStyle = '#d7372a'; ctx.beginPath(); ctx.arc(LABEL_W + hx, y, 2.6, 0, TAU); ctx.fill();
+          ctx.fillStyle = COLORS[mode]; ctx.beginPath(); ctx.arc(LABEL_W + hx, y, 2.6, 0, TAU); ctx.fill();
         }
       }
     }
     if (!reduced) {
       const hx = LABEL_W + (head - 1 + plotW) % plotW;
-      ctx.fillStyle = 'rgba(215,55,42,0.35)'; ctx.fillRect(Math.round(hx) + 0.5, 0, 1, H);
+      ctx.globalAlpha = 0.35; ctx.fillStyle = COLORS[mode]; ctx.fillRect(Math.round(hx) + 0.5, 0, 1, H); ctx.globalAlpha = 1;
     }
   }
 

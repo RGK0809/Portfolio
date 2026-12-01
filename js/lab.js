@@ -79,7 +79,8 @@ function shadowTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-const ACCENT = 0xd7372a;
+const ACCENT = 0xd7372a;   // biosignal red: body, blood, muscle
+const BLUE = 0x2f4bff;     // electric blue: neural and electrical signal
 const MARK = ['Head', 'Neck', 'Spine2', 'Hips', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand',
   'LeftUpLeg', 'RightUpLeg', 'LeftLeg', 'RightLeg', 'LeftFoot', 'RightFoot', 'LeftShoulder', 'RightShoulder'];
 const TRAIL = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot'];
@@ -87,7 +88,8 @@ const TRAIL = ['LeftHand', 'RightHand', 'LeftFoot', 'RightFoot'];
 const SITES = [[0, .75, .66], [0, 1, 0], [0, .75, -.66], [-.45, .7, .55], [.45, .7, .55], [-.62, .78, 0], [.62, .78, 0], [-.45, .7, -.55], [.45, .7, -.55],
   [-.72, .25, .64], [.72, .25, .64], [-.97, .2, 0], [.97, .2, 0], [-.72, .25, -.64], [.72, .25, -.64], [-.26, .32, .92], [.26, .32, .92], [-.26, .32, -.92], [.26, .32, -.92]];
 const clamp01 = x => Math.min(1, Math.max(0, x));
-const ease = x => x * x * (3 - 2 * x);
+// chapter switches happen inside these scroll windows (fractions of the pinned section)
+export const SCAN_A = [0.25, 0.42], SCAN_B = [0.58, 0.75];
 
 function electrodeSites(geo) {
   const pos = geo.attributes.position, nor = geo.attributes.normal, v = new THREE.Vector3(), d = new THREE.Vector3();
@@ -105,11 +107,18 @@ function electrodeSites(geo) {
   });
 }
 
-function glowTexture() {
+function glowTexture(r, g, b) {
   const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(215,55,42,0.6)'); gr.addColorStop(0.35, 'rgba(215,55,42,0.2)'); gr.addColorStop(1, 'rgba(215,55,42,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',0.6)'); gr.addColorStop(0.35, 'rgba(' + r + ',' + g + ',' + b + ',0.2)'); gr.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function sheetTexture() {               // scanner sheet: clear centre, bright rim
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(255,255,255,0.05)'); gr.addColorStop(0.75, 'rgba(255,255,255,0.12)'); gr.addColorStop(0.97, 'rgba(255,255,255,0.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function markingTexture() {
@@ -119,19 +128,20 @@ function markingTexture() {
   g.fillStyle = 'rgba(236,235,230,0.82)'; g.font = '800 96px Archivo, "Arial Narrow", sans-serif'; g.fillText('KR-32', 58, 296);
   g.fillStyle = 'rgba(236,235,230,0.5)'; g.font = '500 27px "IBM Plex Mono", monospace';
   g.fillText('SIGNAL · MOTION · MCU', 62, 350); g.fillText('IISc BLR   2026', 62, 392);
-  g.fillStyle = '#d7372a'; g.fillRect(62, 422, 64, 6);
+  g.fillStyle = '#2f4bff'; g.fillRect(62, 422, 64, 6); g.fillStyle = '#d7372a'; g.fillRect(132, 422, 24, 6);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
 // ---------------------------------------------------------------- the circuit study
-function buildChip() {
+function buildChip(capMat) {
   const group = new THREE.Group(), mats = [];
-  const track = m => { m.userData.base = m.opacity; mats.push(m); return m; };
+  const track = m => { mats.push(m); return m; };
   const S = 1.5, H = 0.2, Y0 = 0.07;
 
-  const pkg = new THREE.Mesh(new RoundedBoxGeometry(S, H, S, 4, 0.05),
-    track(new THREE.MeshPhysicalMaterial({ color: 0x161616, roughness: 0.55, metalness: 0.05, clearcoat: 0.35, clearcoatRoughness: 0.5, transparent: true })));
+  const pkgGeo = new RoundedBoxGeometry(S, H, S, 4, 0.05);
+  const pkg = new THREE.Mesh(pkgGeo, track(new THREE.MeshPhysicalMaterial({ color: 0x161616, roughness: 0.55, metalness: 0.05, clearcoat: 0.35, clearcoatRoughness: 0.5 })));
   pkg.position.y = Y0 + H / 2; group.add(pkg);
+  const cap = new THREE.Mesh(pkgGeo, capMat); cap.position.copy(pkg.position); cap.visible = false; group.add(cap);
   const mark = new THREE.Mesh(new THREE.PlaneGeometry(S * 0.9, S * 0.9), track(new THREE.MeshBasicMaterial({ map: markingTexture(), transparent: true, depthWrite: false, toneMapped: false })));
   mark.rotation.x = -Math.PI / 2; mark.position.y = Y0 + H + 0.003; group.add(mark);
   const ledMat = track(new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, toneMapped: false }));
@@ -145,7 +155,7 @@ function buildChip() {
     new THREE.BoxGeometry(0.12, 0.025, 0.055).translate(0.185, 0.0125, 0),
   ]);
   const N_SIDE = 10, PITCH = 0.12;
-  const pins = new THREE.InstancedMesh(leg, track(new THREE.MeshStandardMaterial({ color: 0xd2d2ce, metalness: 1, roughness: 0.3, transparent: true })), N_SIDE * 4);
+  const pins = new THREE.InstancedMesh(leg, track(new THREE.MeshStandardMaterial({ color: 0xd2d2ce, metalness: 1, roughness: 0.3 })), N_SIDE * 4);
   const m4 = new THREE.Matrix4(), rot = new THREE.Matrix4(), tr = new THREE.Matrix4();
   const traces = [], vias = [];
   let idx = 0;
@@ -189,7 +199,7 @@ function buildChip() {
   vias.forEach((v, i) => { m4.makeTranslation(v.x, 0.004, v.y); viaMesh.setMatrixAt(i, m4); });
   group.add(viaMesh);
 
-  // current pulses: red heads with tapering trails and a soft glow
+  // current pulses: electric-blue heads with tapering trails and a soft glow
   const paths = traces.map(pts => { const sl = []; let L = 0; for (let i = 0; i < pts.length - 1; i++) { const l = pts[i].distanceTo(pts[i + 1]); sl.push(l); L += l; } return { pts, sl, L }; });
   const pulses = [];
   paths.forEach((p, i) => {
@@ -198,9 +208,9 @@ function buildChip() {
   });
   const TR = 10;
   const dots = new THREE.InstancedMesh(new THREE.CircleGeometry(0.024, 14).rotateX(-Math.PI / 2),
-    track(new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, depthWrite: false, toneMapped: false })), pulses.length * TR);
-  const glows = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.42, 0.42).rotateX(-Math.PI / 2),
-    track(new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, depthWrite: false, toneMapped: false })), pulses.length);
+    track(new THREE.MeshBasicMaterial({ color: BLUE, transparent: true, depthWrite: false, toneMapped: false })), pulses.length * TR);
+  const glows = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.46, 0.46).rotateX(-Math.PI / 2),
+    track(new THREE.MeshBasicMaterial({ map: glowTexture(47, 75, 255), transparent: true, depthWrite: false, toneMapped: false })), pulses.length);
   dots.frustumCulled = glows.frustumCulled = false; dots.renderOrder = 6; glows.renderOrder = 5;
   group.add(glows, dots);
 
@@ -230,9 +240,9 @@ function buildChip() {
     });
     dots.instanceMatrix.needsUpdate = true; glows.instanceMatrix.needsUpdate = true;
     ledLevel = arrivals ? 1 : Math.max(0.25, ledLevel - dt * 3);
-    ledMat.userData.base = ledLevel;
+    ledMat.opacity = ledLevel;
   }
-  return { group, mats, update };
+  return { group, mats, cap, update };
 }
 
 export function initLab(container, opts = {}) {
@@ -245,6 +255,7 @@ export function initLab(container, opts = {}) {
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.localClippingEnabled = true;
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -255,72 +266,94 @@ export function initLab(container, opts = {}) {
   const rimL = new THREE.DirectionalLight(0xffffff, 1.4); rimL.position.set(-5, 2, -4); scene.add(rimL);
   const stage = new THREE.Group(); scene.add(stage);
 
-  const satin = () => new THREE.MeshPhysicalMaterial({ color: 0x1d1d1d, roughness: 0.5, metalness: 0.05, clearcoat: 0.5, clearcoatRoughness: 0.38, envMapIntensity: 1.0, transparent: true });
+  // scan planes (world space). Outgoing study keeps what is below the sheet, incoming keeps what is above.
+  const pA_out = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), pA_in = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const pB_out = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0), pB_in = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const brainPlanes = [pA_out], bodyPlanes = [pA_in, pB_out], chipPlanes = [pB_in];
+  const clip = (m, planes) => { m.clippingPlanes = planes; return m; };
+  const capMat = (color, planes) => clip(new THREE.MeshBasicMaterial({ color, side: THREE.BackSide, toneMapped: false }), planes);
+
+  const satin = planes => clip(new THREE.MeshPhysicalMaterial({ color: 0x1d1d1d, roughness: 0.5, metalness: 0.05, clearcoat: 0.5, clearcoatRoughness: 0.38, envMapIntensity: 1.0 }), planes);
   const shadowTex = shadowTexture();
   const mkShadow = (w, d = 0.45) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * d), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.renderOrder = -1; return m; };
 
-  // ---- a) brain + EEG electrodes
+  // ---- a) brain + EEG electrodes (cross-section shows electric blue)
   const brain = new THREE.Group();
-  const bMat = satin();
+  const bMat = satin(brainPlanes), bCap = capMat(BLUE, brainPlanes);
   const cortex = new THREE.Mesh(cortexGeometry(isMobile ? 48 : 72), bMat);
   const cb = new THREE.Mesh(cerebellumGeometry(isMobile ? 30 : 44), bMat);
   cb.position.set(0, -0.42, -0.66); cb.rotation.x = 0.35;
-  const brainModel = new THREE.Group(); brainModel.add(cortex, cb); brainModel.scale.setScalar(1.34);
+  const cortexCap = new THREE.Mesh(cortex.geometry, bCap), cbCap = new THREE.Mesh(cb.geometry, bCap);
+  cbCap.position.copy(cb.position); cbCap.rotation.copy(cb.rotation);
+  const brainCaps = [cortexCap, cbCap];
+  const brainModel = new THREE.Group(); brainModel.add(cortex, cb, cortexCap, cbCap); brainModel.scale.setScalar(1.34);
   const brainShadow = mkShadow(3.2); brainShadow.position.y = -1.22;
   brain.add(brainModel, brainShadow);
   stage.add(brain);
-  const eMat = new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, toneMapped: false });
+  const eMat = clip(new THREE.MeshBasicMaterial({ color: ACCENT, toneMapped: false }), brainPlanes);
   const eGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.018, 20), ringGeo = new THREE.RingGeometry(0.84, 1, 48).rotateX(-Math.PI / 2);
   const up = new THREE.Vector3(0, 1, 0);
   const electrodes = electrodeSites(cortex.geometry).map((s, i) => {
     const q = new THREE.Quaternion().setFromUnitVectors(up, s.n);
     const disc = new THREE.Mesh(eGeo, eMat); disc.position.copy(s.p).addScaledVector(s.n, 0.014); disc.quaternion.copy(q);
-    const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false }));
+    const ring = new THREE.Mesh(ringGeo, clip(new THREE.MeshBasicMaterial({ color: BLUE, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false }), brainPlanes));
     ring.position.copy(s.p).addScaledVector(s.n, 0.03); ring.quaternion.copy(q); ring.renderOrder = 8;
     brainModel.add(disc, ring);
     return { s, ring, phase: (i * 0.618) % 1, rate: 0.45 + (i % 4) * 0.08, facing: 0 };
   });
 
-  // ---- b) motion study
+  // ---- b) motion study (cross-section shows red)
   const body = new THREE.Group(); body.visible = false; stage.add(body);
   const bodyShadow = mkShadow(2.1); bodyShadow.position.y = -1.5; body.add(bodyShadow);
-  const fMat = satin();
+  const fMat = satin(bodyPlanes), fCap = capMat(ACCENT, bodyPlanes);
   let mixer = null, bones = [], markers = null, trails = [], model = null, knee = null;
+  const bodyCaps = [];
   new GLTFLoader().load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/models/gltf/Xbot.glb', gltf => {
     model = gltf.scene;
-    model.traverse(n => { if (n.isMesh) { n.material = fMat; n.frustumCulled = false; } });
+    const skinned = [];
+    model.traverse(n => { if (n.isMesh) { n.material = fMat; n.frustumCulled = false; if (n.isSkinnedMesh) skinned.push(n); } });
+    skinned.forEach(n => { const c = n.clone(); c.material = fCap; c.visible = false; n.parent.add(c); bodyCaps.push(c); });
     model.scale.setScalar(1.55); model.position.y = -1.5;
     body.add(model);
     mixer = new THREE.AnimationMixer(model);
-    const clip = gltf.animations.find(c => c.name === 'run') || gltf.animations[0];
-    mixer.clipAction(clip).play();
+    const clip0 = gltf.animations.find(c => c.name === 'run') || gltf.animations[0];
+    mixer.clipAction(clip0).play();
     const find = n => model.getObjectByName('mixamorig' + n) || model.getObjectByName('mixamorig:' + n);
     bones = MARK.map(find).filter(Boolean);
     knee = { hip: find('RightUpLeg'), knee: find('RightLeg'), foot: find('RightFoot'), head: find('Head'), ankle: find('LeftFoot') };
-    markers = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 14, 14), new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, depthTest: false, toneMapped: false }), bones.length);
+    markers = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 14, 14), clip(new THREE.MeshBasicMaterial({ color: ACCENT, depthTest: false, toneMapped: false }), bodyPlanes), bones.length);
     markers.renderOrder = 10; markers.frustumCulled = false; body.add(markers);
     trails = TRAIL.map(find).filter(Boolean).map(b => {
       const N = 46, pos = new Float32Array(N * 3), g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const line = new THREE.Line(g, new THREE.LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.55, depthTest: false, toneMapped: false }));
+      const line = new THREE.Line(g, clip(new THREE.LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.5, depthTest: false, toneMapped: false }), bodyPlanes));
       line.renderOrder = 9; line.frustumCulled = false; body.add(line);
       return { b, N, pos, g, line, hist: [] };
     });
   });
 
-  // ---- c) circuit study
+  // ---- c) circuit study (cross-section shows electric blue)
   const chip = new THREE.Group(); chip.visible = false; stage.add(chip);
   const chipModel = new THREE.Group(); chip.add(chipModel);
-  const circuit = buildChip();
+  const circuit = buildChip(capMat(BLUE, chipPlanes));
+  circuit.mats.forEach(m => clip(m, chipPlanes));
   const chipShadow = mkShadow(2.4, 1); chipShadow.position.y = 0.001;
   chipModel.add(chipShadow, circuit.group);
   chip.position.y = 0.05;
   const CHIP_PTS = [new THREE.Vector3(0, 0.27, 0), new THREE.Vector3(0.51, 0.274, -0.51), new THREE.Vector3(0.98, 0.02, 0.3)];
 
+  // ---- scanner: a translucent sheet with a bright rim that sweeps down through the studies
+  const scan = new THREE.Group(); scan.visible = false; scene.add(scan);
+  const sheetMat = new THREE.MeshBasicMaterial({ map: sheetTexture(), color: ACCENT, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const rimMat = new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, toneMapped: false });
+  scan.add(new THREE.Mesh(new THREE.CircleGeometry(1, 128).rotateX(-Math.PI / 2), sheetMat),
+    new THREE.Mesh(new THREE.TorusGeometry(1, 0.006, 8, 220).rotateX(Math.PI / 2), rimMat));
+  const SCAN_RANGE_A = [1.75, -1.5], SCAN_RANGE_B = [2.4, -2.3];
+
   // ---- cursor, progress, HUD
   const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
   window.addEventListener('pointermove', e => { mouse.tx = e.clientX / window.innerWidth * 2 - 1; mouse.ty = -(e.clientY / window.innerHeight * 2 - 1); }, { passive: true });
-  let progress = 0, sp = 0, m1 = 0, m2 = 0, visible = false, time = 0, baseZ = 7.5, W = 1, H = 1;
+  let progress = 0, sp = 0, visible = false, time = 0, baseZ = 7.5, W = 1, H = 1;
   const hud = Array.from({ length: 9 }, () => ({ x: 0, y: 0, o: 0 }));
   const proj = new THREE.Vector3();
   const place = (i, v, mw, o) => {
@@ -348,25 +381,38 @@ export function initLab(container, opts = {}) {
     mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 3); mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 3);
     key.position.set(3 + mouse.x * 4, 4 + mouse.y * 3, 5);
 
-    // scroll: smoothed progress drives rotation inside each chapter; the thresholds switch chapters
-    sp += (progress - sp) * Math.min(1, raw * 6);
-    const lp0 = clamp01(sp * 3), lp1 = clamp01((sp - 1 / 3) * 3), lp2 = clamp01((sp - 2 / 3) * 3);
-    m1 += (clamp01((progress - 0.3) / 0.06) - m1) * Math.min(1, raw * 5);
-    m2 += (clamp01((progress - 0.63) / 0.06) - m2) * Math.min(1, raw * 5);
-    const e1 = ease(m1), e2 = ease(m2);
-    const w0 = 1 - e1, w1 = e1 * (1 - e2), w2 = e2;                       // chapter weights (copy, HUD)
-    const o0 = 1 - smooth(0.35, 0.85, e1);                                 // overlapping fades: never an empty stage
-    const o1 = smooth(0.15, 0.65, e1) * (1 - smooth(0.35, 0.85, e2));
-    const o2 = smooth(0.15, 0.65, e2);
-    const zf = w0 * Math.sin(Math.PI * lp0) + w1 * Math.sin(Math.PI * lp1) + w2 * Math.sin(Math.PI * lp2);
-    camera.position.z = baseZ * (1 - 0.07 * zf);
+    // everything below is a pure function of the (smoothed) scroll position: no timed jumps
+    sp += (progress - sp) * Math.min(1, raw * 7);
+    const tA = smooth(SCAN_A[0], SCAN_A[1], sp), tB = smooth(SCAN_B[0], SCAN_B[1], sp);
+    const lp0 = clamp01(sp / 0.335), lp1 = clamp01((sp - 0.335) / 0.33), lp2 = clamp01((sp - 0.665) / 0.335);
+    const pres0 = 1 - tA, pres1 = tA * (1 - tB), pres2 = tB;
+    const zf = pres0 * Math.sin(Math.PI * lp0) + pres1 * Math.sin(Math.PI * lp1) + pres2 * Math.sin(Math.PI * lp2);
+    camera.position.z = baseZ * (1 - 0.06 * zf + 0.07 * Math.sin(Math.PI * tA) + 0.07 * Math.sin(Math.PI * tB));
 
-    // a) brain: turns half a revolution across its chapter, then shrinks away as the runner arrives
-    brain.visible = o0 > 0.01;
+    // scan planes + sheet
+    const yA = SCAN_RANGE_A[0] + (SCAN_RANGE_A[1] - SCAN_RANGE_A[0]) * tA;
+    const yB = SCAN_RANGE_B[0] + (SCAN_RANGE_B[1] - SCAN_RANGE_B[0]) * tB;
+    pA_out.constant = yA; pA_in.constant = -yA; pB_out.constant = yB; pB_in.constant = -yB;
+    const sA = Math.sin(Math.PI * tA), sB = Math.sin(Math.PI * tB), inA = tA > 0 && tA < 1, inB = tB > 0 && tB < 1;
+    scan.visible = inA || inB;
+    if (scan.visible) {
+      const useA = sA >= sB, s = useA ? sA : sB;
+      scan.position.set(0, useA ? yA : yB, 0);
+      scan.scale.setScalar(useA ? 1.9 : 2.6);
+      const col = useA ? ACCENT : BLUE;
+      sheetMat.color.setHex(col); rimMat.color.setHex(col);
+      sheetMat.opacity = Math.min(1, s * 1.4); rimMat.opacity = Math.min(1, s * 1.6);
+    }
+    brainCaps.forEach(c => { c.visible = inA; });
+    bodyCaps.forEach(c => { c.visible = inA || inB; });
+    circuit.cap.visible = inB;
+
+    // a) brain: turns across its chapter, keeps turning as the scan takes it away
+    brain.visible = tA < 1;
     if (brain.visible) {
-      bMat.opacity = o0; eMat.opacity = o0; brainShadow.material.opacity = o0;
-      brain.scale.setScalar(1 - 0.3 * e1);
-      brainModel.rotation.set(0.18 - mouse.y * 0.2, -1.1 + lp0 * 2.6 + time * 0.04 + mouse.x * 0.45, 0);
+      brainShadow.material.opacity = 1 - smooth(0.4, 0.9, tA);
+      brain.scale.setScalar(1 - 0.06 * tA);
+      brainModel.rotation.set(0.18 - mouse.y * 0.2, -1.1 + lp0 * 2.6 + tA * 0.6 + time * 0.04 + mouse.x * 0.45, 0);
       brain.updateMatrixWorld(true);
       const mw = brainModel.matrixWorld;
       electrodes.forEach(el => {
@@ -374,47 +420,44 @@ export function initLab(container, opts = {}) {
         el.facing = smooth(0.05, 0.4, wn.dot(tc.copy(camera.position).sub(tmp).normalize()));
         const ph = (time * el.rate + el.phase) % 1;
         el.ring.scale.setScalar(0.02 + ph * 0.2);
-        el.ring.material.opacity = Math.pow(1 - ph, 1.6) * 0.7 * el.facing * o0;
+        el.ring.material.opacity = Math.pow(1 - ph, 1.6) * 0.75 * el.facing;
       });
-      const hw = smooth(0.6, 1, w0);
+      const hw = 1 - smooth(0, 0.35, tA);
       [15, 5, 17].forEach((ei, i) => place(i, electrodes[ei].s.p, mw, hw * smooth(0.3, 0.7, electrodes[ei].facing)));
     } else { hud[0].o = hud[1].o = hud[2].o = 0; }
 
-    // b) runner: flies in from the camera, the view orbits it with scroll
-    body.visible = o1 > 0.01 && !!model;
-    fMat.opacity = o1; bodyShadow.material.opacity = o1;
+    // b) runner: revealed top-down by the first scan, removed by the second; the view orbits with scroll
+    body.visible = tA > 0 && tB < 1 && !!model;
+    bodyShadow.material.opacity = smooth(0.4, 0.9, tA) * (1 - smooth(0.4, 0.9, tB));
     if (body.visible) {
-      body.scale.setScalar((1.3 - 0.3 * e1) * (1 - 0.3 * e2));
-      body.rotation.set(0, -1.35 + lp1 * 2.3 + mouse.x * 0.4, 0);
+      body.scale.setScalar((1 + 0.06 * (1 - tA)) * (1 - 0.06 * tB));
+      body.rotation.set(0, -1.35 + lp1 * 2.3 + tB * 0.5 + mouse.x * 0.4, 0);
       mixer.update(dt * (reduced ? 0.4 : 0.95));
       body.updateMatrixWorld(true);
       inv.copy(body.matrixWorld).invert();
       bones.forEach((b, i) => { b.getWorldPosition(tmp); tmp.applyMatrix4(inv); m4.makeTranslation(tmp.x, tmp.y, tmp.z); markers.setMatrixAt(i, m4); });
       markers.instanceMatrix.needsUpdate = true;
-      markers.material.opacity = o1;
       trails.forEach(t => {
         t.b.getWorldPosition(tmp); tmp.applyMatrix4(inv); t.hist.unshift(tmp.clone()); if (t.hist.length > t.N) t.hist.pop();
         for (let i = 0; i < t.N; i++) { const v = t.hist[Math.min(i, t.hist.length - 1)]; t.pos.set([v.x, v.y, v.z], i * 3); }
-        t.g.attributes.position.needsUpdate = true; t.line.material.opacity = 0.5 * o1;
+        t.g.attributes.position.needsUpdate = true;
       });
-      // live knee flexion from the rig
       knee.hip.getWorldPosition(tmp); knee.knee.getWorldPosition(tmp2); knee.foot.getWorldPosition(tmp3);
       tmp.sub(tmp2).normalize(); tmp3.sub(tmp2).normalize();
       hud.knee = Math.round(180 - THREE.MathUtils.radToDeg(Math.acos(Math.min(1, Math.max(-1, tmp.dot(tmp3))))));
-      const hw = smooth(0.6, 1, w1);
+      const hw = smooth(0.65, 1, tA) * (1 - smooth(0, 0.35, tB));
       [knee.head, knee.knee, knee.ankle].forEach((b, i) => { b.getWorldPosition(tmp); place(3 + i, tmp, IDENT, hw); });
     } else { hud[3].o = hud[4].o = hud[5].o = 0; }
 
-    // c) circuit: drops in from above, tilts from plan view into perspective
-    chip.visible = o2 > 0.01;
+    // c) circuit: revealed by the second scan, tilts from plan view into perspective
+    chip.visible = tB > 0;
+    chipShadow.material.opacity = smooth(0.4, 0.9, tB);
     if (chip.visible) {
       circuit.update(time, dt);
-      circuit.mats.forEach(m => { m.opacity = m.userData.base * o2; });
-      chipShadow.material.opacity = o2;
-      chip.scale.setScalar(0.95 * (1.3 - 0.3 * e2));
+      chip.scale.setScalar(0.95 * (1 + 0.06 * (1 - tB)));
       chipModel.rotation.set(1.22 - lp2 * 0.5 - mouse.y * 0.12, -0.9 + lp2 * 1.2 + time * 0.03 + mouse.x * 0.35, 0);
       chip.updateMatrixWorld(true);
-      const hw = smooth(0.6, 1, w2);
+      const hw = smooth(0.65, 1, tB);
       CHIP_PTS.forEach((v, i) => place(6 + i, v, circuit.group.matrixWorld, hw));
     } else { hud[6].o = hud[7].o = hud[8].o = 0; }
 

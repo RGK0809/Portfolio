@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=31">
+  <link rel="stylesheet" href="css/style.css?v=32">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -206,22 +206,22 @@
     <section class="lab grid-paper" id="lab" data-hover-label="move">
       <div class="lab-pin">
         <div class="lab-canvas" id="labCanvas" aria-hidden="true">
-          <div class="lab-word"><span class="lw is-on">Cortex</span><span class="lw">Motion</span><span class="lw">Circuit</span></div>
+          <div class="lab-word"><span class="lw lw-blue is-on">Cortex</span><span class="lw lw-red">Motion</span><span class="lw lw-blue">Circuit</span></div>
           <div class="lab-hud" id="labHud">
-            <div class="hud r"><i></i><b></b><span>FP1 · frontal</span></div>
-            <div class="hud l"><i></i><b></b><span>C3 · motor cortex · μ</span></div>
-            <div class="hud r"><i></i><b></b><span>O1 · occipital · α 10 Hz</span></div>
+            <div class="hud r blue"><i></i><b></b><span>FP1 · frontal</span></div>
+            <div class="hud l blue"><i></i><b></b><span>C3 · motor cortex · μ</span></div>
+            <div class="hud r blue"><i></i><b></b><span>O1 · occipital · α 10 Hz</span></div>
             <div class="hud r"><i></i><b></b><span>Head · 18 markers</span></div>
             <div class="hud l"><i></i><b></b><span>R knee θ <em data-live="knee">0</em>°</span></div>
             <div class="hud r"><i></i><b></b><span>L ankle · trajectory</span></div>
-            <div class="hud l"><i></i><b></b><span>KR-32 · 32-bit MCU</span></div>
+            <div class="hud l blue"><i></i><b></b><span>KR-32 · 32-bit MCU</span></div>
             <div class="hud r"><i></i><b></b><span>Status LED · activity</span></div>
-            <div class="hud r"><i></i><b></b><span>40 I/O · 3.3 V logic</span></div>
+            <div class="hud r blue"><i></i><b></b><span>40 I/O · 3.3 V logic</span></div>
           </div>
         </div>
         <div class="lab-top wrap">
           <p class="label mono"><span>04</span> Motion lab</p>
-          <div class="lab-count"><b id="labIdx">01</b><span class="mono">/ 03</span></div>
+          <div class="lab-count"><span class="lc-mask"><span class="lc-roll" id="labRoll"><b>01</b><b>02</b><b>03</b></span></span><span class="mono">/ 03</span></div>
         </div>
         <div class="lab-card">
           <div class="lab-steps">
@@ -400,6 +400,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script type="module" src="js/main.js?v=31"></script>
+  <script type="module" src="js/main.js?v=32"></script>
 </body>
 </html>
