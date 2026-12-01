@@ -125,9 +125,9 @@ function markingTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 512;
   const g = c.getContext('2d');
   g.strokeStyle = 'rgba(236,235,230,0.45)'; g.lineWidth = 3; g.beginPath(); g.arc(66, 66, 20, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = 'rgba(236,235,230,0.82)'; g.font = '800 96px Archivo, "Arial Narrow", sans-serif'; g.fillText('KR-32', 58, 296);
+  g.fillStyle = 'rgba(236,235,230,0.82)'; g.font = '800 96px Archivo, "Arial Narrow", sans-serif'; g.fillText('ESP8266', 58, 296);
   g.fillStyle = 'rgba(236,235,230,0.5)'; g.font = '500 27px "IBM Plex Mono", monospace';
-  g.fillText('SIGNAL · MOTION · MCU', 62, 350); g.fillText('IISc BLR   2026', 62, 392);
+  g.fillText('SIGNAL · MOTION · MCU', 62, 350); g.fillText('IIT BBSR', 62, 392);
   g.fillStyle = '#2f4bff'; g.fillRect(62, 422, 64, 6); g.fillStyle = '#d7372a'; g.fillRect(132, 422, 24, 6);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
