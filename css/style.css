@@ -324,7 +324,16 @@ strong { font-weight: 600; }
 /* chapter tints and the second accent (electric blue = neural / electrical signal, red = body) */
 .lw-blue { color: #e9ecff; }
 .lw-red { color: #fbe8e5; }
-.lw-yellow { color: #fff3c4; }
+.lw-yellow { color: rgba(255,196,0,.17); }
+/* circuit chapter: the stage turns into a dark board so the current can glow */
+.lab-dark { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: var(--dark, 0); background-color: #0c0c0b;
+  background-image: radial-gradient(ellipse at 50% 52%, rgba(255,186,40,.09), transparent 62%), linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 100% 100%, 80px 80px, 80px 80px; }
+.lab-top .label, .lab-count span, .lab-hint { transition: color .5s; }
+.lab.is-dark .hud b { background: #f6f5f1; }
+.lab.is-dark .lab-top .label, .lab.is-dark .lab-count span, .lab.is-dark .lab-hint { color: #a3a39e; }
+.lab.is-dark .lab-top .label span { color: #f6f5f1; border-color: rgba(246,245,241,.3); }
+.lab.is-dark .lab-top .label::after { background: rgba(246,245,241,.3); }
 .hud.yellow i { border-color: var(--amber); box-shadow: 0 0 0 4px rgba(255,210,31,.3); }
 .hud.yellow span { box-shadow: inset 3px 0 0 var(--yellow); }
 .lab-count b:nth-child(3) { color: var(--amber); }

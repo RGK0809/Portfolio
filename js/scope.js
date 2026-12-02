@@ -2,11 +2,13 @@
 // The write head moves left to right and overwrites the previous trace, so switching the
 // signal type (EEG → EMG + kinematics → digital bus) visibly rewrites the strip.
 const MODES = [
-  { name: 'EEG · 256 Hz', unit: '50 µV / div', ch: ['Fp1', 'C3', 'O1', 'T4'] },
+  { name: 'Muse S · EEG + fNIRS', unit: 'µV · µM', ch: ['AF7', 'AF8', 'HbO', 'HbR'] },
   { name: 'EMG + kinematics · 2 kHz', unit: '1 mV · 20° / div', ch: ['EMG VL', 'EMG TA', 'Knee θ', 'Hip θ'] },
   { name: 'I²C + UART · 400 kHz', unit: '3.3 V logic', ch: ['SCL', 'SDA', 'UART TX', '3V3'] },
 ];
 const COLORS = ['#2f4bff', '#d7372a', '#e09a00'];   // EEG = neural blue, EMG = muscle red, bus = lightning amber
+// per-mode channel colours: EEG blue, HbO red / HbR blue; EMG red; bus amber
+const CH_COL = [['#2f4bff', '#2f4bff', '#d7372a', '#2f4bff'], ['#d7372a', '#d7372a', '#111111', '#111111'], ['#e09a00', '#e09a00', '#111111', '#111111']];
 const TAU = Math.PI * 2;
 const bump = (x, c, w) => { let d = Math.abs(x - c); d = Math.min(d, 1 - d); return Math.exp(-(d * d) / (2 * w * w)); };
 
@@ -22,7 +24,14 @@ export function initScope(canvas, nameEl, unitEl) {
   let acc = 0;
 
   function sample(m, ch, t) {
-    if (m === 0) {                                   // EEG: alpha + beta + theta + pink noise, blink on Fp1
+    if (m === 0 && ch >= 2) {                        // fNIRS haemodynamics: slow Mayer wave + cardiac pulse; HbR mirrors HbO
+      noise[ch] = noise[ch] * 0.97 + (rnd() - 0.5) * 0.04;
+      const card = Math.pow(0.5 + 0.5 * Math.sin(TAU * 1.15 * t), 3);
+      return ch === 2
+        ? 0.55 * Math.sin(TAU * 0.1 * t) + 0.25 * card - 0.1 + noise[ch]
+        : -0.32 * Math.sin(TAU * 0.1 * t - 0.5) + 0.06 * card - 0.05 + noise[ch];
+    }
+    if (m === 0) {                                   // Muse S frontal EEG: alpha + beta + theta + pink noise, eye blinks
       noise[ch] = noise[ch] * 0.93 + (rnd() - 0.5) * 0.32;
       const env = 0.55 + 0.45 * Math.sin(t * 0.8 + ch * 1.7);
       const alphaGain = ch === 2 ? 1.35 : ch === 0 ? 0.45 : 0.85;
@@ -30,7 +39,7 @@ export function initScope(canvas, nameEl, unitEl) {
         + 0.14 * Math.sin(TAU * 21.5 * t + ch * 2.3) * (0.5 + 0.5 * Math.sin(t * 2.1 + ch))
         + 0.2 * Math.sin(TAU * 5.6 * t + ch * 0.6)
         + noise[ch];
-      if (ch === 0) { const b = (t % 4.6) - 0.4; v -= 1.5 * Math.exp(-(b * b) / 0.012); }
+      { const b = (t % 4.6) - 0.4; v -= (ch === 0 ? 1.5 : 1.2) * Math.exp(-(b * b) / 0.012); }   // blinks show on both forehead sensors
       return v * 0.8;
     }
     if (m === 1) {                                   // gait cycle: EMG bursts + joint angles
@@ -107,9 +116,9 @@ export function initScope(canvas, nameEl, unitEl) {
         const v = b[x];
         if (Number.isNaN(v)) { if (pen) ctx.stroke(); pen = false; continue; }
         const y = y0 - Math.max(-1.2, Math.min(1.2, v)) * amp;
-        if (pen && cols[x] !== cur) { ctx.stroke(); pen = false; ctx.beginPath(); ctx.moveTo(LABEL_W + px, py); cur = cols[x]; ctx.strokeStyle = c < 2 ? COLORS[cur] : '#111111'; ctx.lineTo(LABEL_W + x, y); pen = true; }
+        if (pen && cols[x] !== cur) { ctx.stroke(); pen = false; ctx.beginPath(); ctx.moveTo(LABEL_W + px, py); cur = cols[x]; ctx.strokeStyle = CH_COL[cur][c]; ctx.lineTo(LABEL_W + x, y); pen = true; }
         else if (pen) ctx.lineTo(LABEL_W + x, y);
-        else { cur = cols[x]; ctx.strokeStyle = c < 2 ? COLORS[cur] : '#111111'; ctx.beginPath(); ctx.moveTo(LABEL_W + x, y); pen = true; }
+        else { cur = cols[x]; ctx.strokeStyle = CH_COL[cur][c]; ctx.beginPath(); ctx.moveTo(LABEL_W + x, y); pen = true; }
         px = x; py = y;
       }
       if (pen) ctx.stroke();

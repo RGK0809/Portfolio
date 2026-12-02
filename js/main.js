@@ -1,5 +1,5 @@
-import { initLab, SCAN_A, SCAN_B } from './lab.js?v=33';
-import { initScope } from './scope.js?v=33';
+import { initLab, SCAN_A, SCAN_B } from './lab.js?v=34';
+import { initScope } from './scope.js?v=34';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -84,7 +84,11 @@ $('#copyBtn').addEventListener('click', async e => {
 // ------------------------------------------------------------ motion lab state
 // Every overlay below is a pure function of scroll progress, using the same scan windows as the 3D,
 // so chapter changes are scrubbed by the scroll instead of firing timed animations.
-let lab = null, scope = null, labProgress = 0, curStep = 0, isDesk = false;
+let lab = null, scope = null, labProgress = 0, curStep = 0, isDesk = false, labDark = 0;
+const labSec = $('.lab');
+// header goes light-on-dark over the contact sheet and over the lab once its stage has turned dark
+const zones = { contact: false, lab: false };
+const applyZone = () => document.body.classList.toggle('dark-zone', zones.contact || (zones.lab && labDark > 0.5));
 const steps = $$('.lab-step'), words = $$('.lw'), segs = $$('.lab-segs span'), roll = $('#labRoll');
 const hudEls = $$('.hud'), kneeEl = $('[data-live="knee"]');
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -96,6 +100,9 @@ const rollSet = hasGsap && roll ? gsap.quickSetter(roll, 'yPercent') : () => {};
 const setLab = p => {
   labProgress = p; lab?.setProgress(p);
   const tA = sstep(SCAN_A[0], SCAN_A[1], p), tB = sstep(SCAN_B[0], SCAN_B[1], p);
+  labDark = tB;
+  if (labSec) { labSec.style.setProperty('--dark', tB.toFixed(3)); labSec.classList.toggle('is-dark', tB > 0.5); }
+  applyZone();
   // giant words travel down with the scan sheet: the old one leaves below, the new one drops in from above
   if (wordSet.length) { wordSet[0](110 * tA); wordSet[1](-110 * (1 - tA) + 110 * tB); wordSet[2](-110 * (1 - tB)); }
   wordX((0.5 - p) * 10);
@@ -141,6 +148,7 @@ if (hasGsap) {
       onUpdate: s => { setLab(s.progress); showStep(stepAt(s.progress)); },
     });
     setLab(labST.progress);
+    const zoneST = ScrollTrigger.create({ trigger: labSec.parentElement, start: 'top 44px', end: 'bottom 44px', onToggle: st => { zones.lab = st.isActive; applyZone(); } });
     // appointments: horizontal track
     const track = $('#expTrack'), bar = $('#expProgress');
     const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
@@ -150,7 +158,7 @@ if (hasGsap) {
         onUpdate: s => { bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; } },
     });
     ScrollTrigger.sort();
-    return () => { isDesk = false; labST.kill(); tween.scrollTrigger?.kill(); tween.kill(); gsap.set(track, { clearProps: 'transform' }); };
+    return () => { isDesk = false; zones.lab = false; zoneST.kill(); labST.kill(); tween.scrollTrigger?.kill(); tween.kill(); gsap.set(track, { clearProps: 'transform' }); };
   });
   mm.add('(max-width: 900px)', () => {
     // phones: the sticky 3D panel follows the chapters as their text scrolls underneath it
@@ -239,7 +247,7 @@ if (hasGsap) {
 
   // header + cursor switch to paper colours over the black contact sheet
   $$('[data-theme="dark"]').forEach(sec => ScrollTrigger.create({
-    trigger: sec, start: 'top 44px', end: 'bottom 44px', onToggle: st => document.body.classList.toggle('dark-zone', st.isActive) }));
+    trigger: sec, start: 'top 44px', end: 'bottom 44px', onToggle: st => { zones.contact = st.isActive; applyZone(); } }));
 
   // active nav item
   $$('.nav a').forEach(a => {
