@@ -1,5 +1,5 @@
-import { initLab, SCAN_A, SCAN_B } from './lab.js?v=34';
-import { initScope } from './scope.js?v=34';
+import { initLab, SCAN_A, SCAN_B } from './lab.js?v=35';
+import { initScope } from './scope.js?v=35';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -180,21 +180,10 @@ function intro() {
     .fromTo(img, { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.28 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.7, ease: 'expo.inOut', onComplete: () => gsap.set(img, { clearProps: 'clipPath,transform' }) }, 0)
     .from('.hero-title .li', { yPercent: 112, duration: 1.5, stagger: 0.1 }, 0.1)
     .from('.reveal-up', { y: 26, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.5)
-    .from('.tick', { opacity: 0, scale: 0.3, duration: 0.9, stagger: 0.05 }, 1.0)
-    .from('.hero-photo figcaption > *', { yPercent: 100, opacity: 0, duration: 1, stagger: 0.08 }, 1.05)
-    .from('.header > *', { y: -16, opacity: 0, duration: 1, stagger: 0.06 }, 0.45);
+    .from('.hero-photo figcaption', { y: 14, opacity: 0, duration: 1 }, 1.1)
+    .from('.header > *', { y: -16, opacity: 0, duration: 1, stagger: 0.06 }, 0.3);
 }
-(function loader() {
-  const el = $('#loader'), num = $('#loaderCount'), line = $('#loaderLine');
-  if (!hasGsap || reduced) { el?.remove(); intro(); return; }
-  const o = { v: 0 };
-  gsap.timeline()
-    .from('.loader-name .ln', { yPercent: 115, duration: 1.2, stagger: 0.12, ease: 'expo.out' }, 0)
-    .to(o, { v: 100, duration: 1.7, ease: 'power2.inOut', onUpdate: () => { num.textContent = String(Math.round(o.v)).padStart(3, '0'); line.style.transform = `scaleX(${o.v / 100})`; } }, 0)
-    .to('.loader-name .ln', { yPercent: -115, duration: 0.7, stagger: 0.06, ease: 'power3.in' }, '+=0.15')
-    .to('.loader-top, .loader-bottom', { opacity: 0, duration: 0.4 }, '<')
-    .to(el, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.0, ease: 'expo.inOut', onStart: intro, onComplete: () => el.remove() }, '-=0.25');
-})();
+intro();   // no loading screen: the page just comes in
 
 // ------------------------------------------------------------ scroll-driven motion
 if (hasGsap) {
@@ -290,27 +279,8 @@ if (!reduced && rows.length) {
   requestAnimationFrame(loop);
 }
 
-// ------------------------------------------------------------ cursor, magnetic buttons, portrait tilt
-if (fine && !reduced && hasGsap) {
-  document.body.classList.add('has-cursor');
-  const cur = $('.cursor'), label = $('.cursor-label');
-  const cx = gsap.quickTo(cur, 'x', { duration: 0.3, ease: 'power3' }), cy = gsap.quickTo(cur, 'y', { duration: 0.3, ease: 'power3' });
-  window.addEventListener('pointermove', e => { cx(e.clientX); cy(e.clientY); }, { passive: true });
-  $$('[data-hover-label]').forEach(el => {
-    el.addEventListener('pointerenter', () => { label.textContent = el.dataset.hoverLabel; cur.classList.add('labelled'); });
-    el.addEventListener('pointerleave', () => cur.classList.remove('labelled'));
-  });
-  $$('a, button, [data-hover]').forEach(el => {
-    el.addEventListener('pointerenter', () => cur.classList.add('grow'));
-    el.addEventListener('pointerleave', () => cur.classList.remove('grow'));
-  });
-  $$('.magnetic').forEach(el => {
-    const mx = gsap.quickTo(el, 'x', { duration: 0.7, ease: 'elastic.out(1,0.4)' }), my = gsap.quickTo(el, 'y', { duration: 0.7, ease: 'elastic.out(1,0.4)' });
-    el.addEventListener('pointermove', e => { const b = el.getBoundingClientRect(); mx((e.clientX - b.left - b.width / 2) * 0.22); my((e.clientY - b.top - b.height / 2) * 0.3); });
-    el.addEventListener('pointerleave', () => { mx(0); my(0); });
-  });
-
-  // portrait turns slightly toward the cursor (smoothed by hand: no per-frame tween objects)
+// ------------------------------------------------------------ the photo leans a little toward the cursor (normal cursor, no custom one)
+if (fine && !reduced && hasGsap && $('.photo-frame')) {
   const frame = $('.photo-frame');
   const t = { x: 0, y: 0, cx: 0, cy: 0 };
   let heroOn = true;
@@ -323,7 +293,7 @@ if (fine && !reduced && hasGsap) {
   gsap.ticker.add(() => {
     if (!heroOn) return;
     t.cx += (t.x - t.cx) * 0.07; t.cy += (t.y - t.cy) * 0.07;
-    gsap.set(frame, { rotationY: t.cx * 7, rotationX: -t.cy * 5, transformPerspective: 1100 });
+    gsap.set(frame, { rotationY: t.cx * 4, rotationX: -t.cy * 3, transformPerspective: 1100 });
   });
 }
 
