@@ -1,7 +1,7 @@
-import { initLab, SCAN_A, SCAN_B } from './lab.js?v=38';
-import { initScope } from './scope.js?v=38';
-import { initFx } from './fx.js?v=38';
-import { initHero3D } from './hero3d.js?v=38';
+import { initLab, SCAN_A, SCAN_B } from './lab.js?v=39';
+import { initScope } from './scope.js?v=39';
+import { initFx } from './fx.js?v=39';
+import { initFace } from './face.js?v=39';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -200,16 +200,16 @@ function intro() {
   document.body.classList.add('ready');
   if (!hasGsap || reduced) return;
   gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .fromTo('.hero-3d', { opacity: 0, scale: 0.84 }, { opacity: 1, scale: 1, duration: 2.4, ease: 'expo.out' }, 0)
+    .fromTo('.hero-face-in', { opacity: 0, scale: 0.86, y: 40 }, { opacity: 1, scale: 1, y: 0, duration: 2, ease: 'expo.out' }, 0)
     .from('.hero-title .ch', { yPercent: 118, rotate: 12, opacity: 0, duration: 1.25, stagger: 0.035 }, 0.15)
     .from('.reveal-up', { y: 26, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.5)
     .from('.header > *', { y: -16, opacity: 0, duration: 1, stagger: 0.06 }, 0.3);
 }
 // ------------------------------------------------------------ preloader: name + bar while the 3D brain is built, then a wipe into the hero
-let hero3d = null;
+let heroFace = null;
 function boot() {
   const pre = $('#preload');
-  const startHero = () => { try { hero3d = initHero3D($('#hero3d'), { reduced }); } catch (e) { console.warn('hero 3D unavailable', e); } };
+  const startHero = () => { try { heroFace = initFace($('#heroFace'), { reduced, fine }); } catch (e) { console.warn('hero portrait unavailable', e); } };
   if (!pre || !hasGsap || reduced) { startHero(); pre?.remove(); intro(); return; }
   const bar = $('#plBar');
   gsap.from('.pl-l', { yPercent: 110, duration: 1, stagger: 0.1, ease: 'expo.out' });
@@ -230,7 +230,7 @@ boot();
 if (hasGsap) {
   if (!reduced) {
     // hero drifts apart as you leave it
-    ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true, onUpdate: st => hero3d?.setProgress(st.progress) });
+    gsap.to('.hero-face', { yPercent: -14, scale: 0.88, opacity: 0.35, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero-title .line:first-child', { xPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero-title .line:last-child', { xPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero-ui', { y: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '10% top', end: '60% top', scrub: true } });

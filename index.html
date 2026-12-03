@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=38">
+  <link rel="stylesheet" href="css/style.css?v=39">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -63,7 +63,7 @@
         <span class="line"><span class="li">Karthikeya</span></span>
         <span class="line"><span class="li">Ramisetti<span class="accent">.</span></span></span>
       </h1>
-      <div class="hero-3d" id="hero3d" aria-hidden="true"></div>
+      <div class="hero-face"><div class="hero-face-in"><div class="hero-face-tilt" id="heroFace"><img src="assets/portrait.jpg" alt="Portrait of Karthikeya Ramisetti" width="1400" height="1400"></div></div></div>
       <div class="wrap hero-ui">
         <div class="hero-copy">
           <p class="hero-eyebrow reveal-up"><span class="live-dot"></span> Project Assistant at IISc <span class="sep">/</span> <span class="rot"><span>Biosignal processing</span><span>Motion capture</span><span>Embedded systems</span><span>Machine learning</span></span></p>
@@ -74,7 +74,7 @@
           <a href="assets/Karthikeya_Ramisetti_Resume.pdf" class="btn btn-ghost" download>Download CV</a>
         </div>
       </div>
-      <p class="hero-hint reveal-up">Move the mouse to turn the brain <span>↓ scroll</span></p>
+      <p class="hero-hint reveal-up">Move your cursor, I'll follow it <span>↓ scroll</span></p>
     </section>
 
     <!-- about -->
@@ -134,7 +134,6 @@
             <p>Recording and analysing EMG, EEG and fNIRS. Filtering, removing artifacts with ICA and wavelets, extracting features and checking that they hold up.</p>
             <ul class="tags"><li>Delsys EMG</li><li>MNE-Python</li><li>SciPy</li><li>MATLAB</li></ul>
           </div>
-          <canvas class="card-viz" data-viz="signal" aria-hidden="true"></canvas>
         </article>
         <article class="card ink" style="--i:1">
           <span class="card-num">02</span>
@@ -143,7 +142,6 @@
             <p>Calibrating OptiTrack cameras, placing marker sets, building skeletons, filling gaps in marker trajectories, and getting gait events and joint angles out the other end.</p>
             <ul class="tags"><li>OptiTrack Motive</li><li>Mokka</li><li>C3D</li><li>Gait analysis</li></ul>
           </div>
-          <canvas class="card-viz" data-viz="gait" aria-hidden="true"></canvas>
         </article>
         <article class="card grey" style="--i:2">
           <span class="card-num">03</span>
@@ -152,7 +150,6 @@
             <p>Machine-learning and computer-vision models, plus the small tools that turn raw lab recordings into results someone else can reproduce.</p>
             <ul class="tags"><li>Python</li><li>OpenCV</li><li>Machine learning</li></ul>
           </div>
-          <canvas class="card-viz" data-viz="net" aria-hidden="true"></canvas>
         </article>
         <article class="card ink" style="--i:3">
           <span class="card-num">04</span>
@@ -161,7 +158,6 @@
             <p>ESP32 and ESP8266 sensor nodes with live cloud dashboards, Siemens PLC ladder logic, SCADA screens and PCB design.</p>
             <ul class="tags"><li>ESP32</li><li>MQTT</li><li>Siemens PLC</li><li>TIA Portal</li></ul>
           </div>
-          <canvas class="card-viz" data-viz="pcb" aria-hidden="true"></canvas>
         </article>
       </div>
     </section>
@@ -422,6 +418,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script type="module" src="js/main.js?v=38"></script>
+  <script type="module" src="js/main.js?v=39"></script>
 </body>
 </html>
