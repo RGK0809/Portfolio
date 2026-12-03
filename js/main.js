@@ -1,5 +1,5 @@
-import { initLab, SCAN_A, SCAN_B } from './lab.js?v=35';
-import { initScope } from './scope.js?v=35';
+import { initLab, SCAN_A, SCAN_B } from './lab.js?v=36';
+import { initScope } from './scope.js?v=36';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -175,12 +175,11 @@ function intro() {
   lenis?.start();
   document.body.classList.add('ready');
   if (!hasGsap || reduced) return;
-  const img = $('.photo-frame img');
+  const img = $('.hero-portrait img');
   gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .fromTo(img, { clipPath: 'inset(100% 0% 0% 0%)', scale: 1.28 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.7, ease: 'expo.inOut', onComplete: () => gsap.set(img, { clearProps: 'clipPath,transform' }) }, 0)
+    .fromTo(img, { clipPath: 'inset(0% 0% 0% 100%)', scale: 1.18 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.8, ease: 'expo.inOut', onComplete: () => gsap.set(img, { clearProps: 'clipPath' }) }, 0)
     .from('.hero-title .li', { yPercent: 112, duration: 1.5, stagger: 0.1 }, 0.1)
     .from('.reveal-up', { y: 26, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.5)
-    .from('.hero-photo figcaption', { y: 14, opacity: 0, duration: 1 }, 1.1)
     .from('.header > *', { y: -16, opacity: 0, duration: 1, stagger: 0.06 }, 0.3);
 }
 intro();   // no loading screen: the page just comes in
@@ -189,8 +188,8 @@ intro();   // no loading screen: the page just comes in
 if (hasGsap) {
   if (!reduced) {
     // hero drifts apart as you leave it
-    gsap.to('.hero-photo', { yPercent: -9, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero-copy', { yPercent: 8, opacity: 0.25, ease: 'none', scrollTrigger: { trigger: '.hero', start: '25% top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-portrait', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-inner', { yPercent: -10, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: '.hero', start: '20% top', end: 'bottom top', scrub: true } });
 
     // section labels and headings
     $$('.label').forEach(el => gsap.from(el, { x: -24, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
@@ -279,23 +278,49 @@ if (!reduced && rows.length) {
   requestAnimationFrame(loop);
 }
 
-// ------------------------------------------------------------ the photo leans a little toward the cursor (normal cursor, no custom one)
-if (fine && !reduced && hasGsap && $('.photo-frame')) {
-  const frame = $('.photo-frame');
-  const t = { x: 0, y: 0, cx: 0, cy: 0 };
-  let heroOn = true;
-  window.addEventListener('pointermove', e => {
-    const r = frame.getBoundingClientRect();
-    t.x = clamp((e.clientX - (r.left + r.width / 2)) / (window.innerWidth * 0.5), -1, 1);
-    t.y = clamp((e.clientY - (r.top + r.height / 2)) / (window.innerHeight * 0.5), -1, 1);
-  }, { passive: true });
-  ScrollTrigger.create({ trigger: '.hero', start: 'top bottom', end: 'bottom top', onToggle: s => { heroOn = s.isActive; } });
-  gsap.ticker.add(() => {
-    if (!heroOn) return;
-    t.cx += (t.x - t.cx) * 0.07; t.cy += (t.y - t.cy) * 0.07;
-    gsap.set(frame, { rotationY: t.cx * 4, rotationX: -t.cy * 3, transformPerspective: 1100 });
-  });
-}
+// ------------------------------------------------------------ hero: a quiet live trace (EEG rhythm in blue, EMG bursts in red)
+(function heroWave() {
+  const cv = $('#heroWave'); if (!cv) return;
+  const g = cv.getContext('2d'), TAU = Math.PI * 2, PX = 70;   // px per second
+  let W = 0, H = 0, dpr = 1, emg = new Float32Array(0), eeg = new Float32Array(0), t = 0, on = true, last = performance.now(), acc = 0, nz = 0;
+  const sEMG = tt => { const ph = (tt % 2.6) / 2.6; const env = Math.exp(-Math.pow((ph - 0.35) / 0.06, 2)) + 0.55 * Math.exp(-Math.pow((ph - 0.78) / 0.045, 2)); return (Math.random() * 2 - 1) * (0.035 + env * 0.9); };
+  const sEEG = tt => { nz = nz * 0.95 + (Math.random() - 0.5) * 0.1; return 0.34 * Math.sin(TAU * 1.5 * tt) * (0.6 + 0.4 * Math.sin(tt * 0.45)) + 0.1 * Math.sin(TAU * 3.9 * tt + 1) + nz; };
+  const push = x => { t += 1 / PX; emg[x] = sEMG(t); eeg[x] = sEEG(t); };
+  function size() {
+    const r = cv.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    cv.width = W * dpr; cv.height = H * dpr;
+    emg = new Float32Array(W); eeg = new Float32Array(W);
+    for (let x = 0; x < W; x++) push(x);
+    draw();
+  }
+  function step(n) {
+    n = Math.min(n, W); if (n <= 0) return;
+    emg.copyWithin(0, n); eeg.copyWithin(0, n);
+    for (let x = W - n; x < W; x++) push(x);
+  }
+  function draw() {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    [[eeg, 0.4, 0.2, '126,146,255', 1.1], [emg, 0.64, 0.3, '232,74,60', 1.25]].forEach(([buf, yk, ak, rgb, lw]) => {
+      const gr = g.createLinearGradient(0, 0, W, 0);
+      gr.addColorStop(0, 'rgba(' + rgb + ',0)'); gr.addColorStop(0.3, 'rgba(' + rgb + ',0.45)'); gr.addColorStop(0.9, 'rgba(' + rgb + ',0.9)'); gr.addColorStop(1, 'rgba(' + rgb + ',1)');
+      g.strokeStyle = gr; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath();
+      for (let x = 0; x < W; x++) { const y = H * yk - buf[x] * H * ak; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+      g.stroke();
+    });
+    g.fillStyle = '#e84a3c'; g.beginPath(); g.arc(W - 3, H * 0.64 - emg[W - 1] * H * 0.3, 2.6, 0, TAU); g.fill();
+  }
+  size(); window.addEventListener('resize', size);
+  new IntersectionObserver(([en]) => { on = en.isIntersecting; }).observe(cv);
+  if (reduced) return;
+  const loop = now => {
+    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (on && !document.hidden) { acc += dt * PX; const n = Math.floor(acc); acc -= n; step(n); draw(); }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+})();
 
 // refresh trigger positions once fonts and images have settled
 if (hasGsap) {
