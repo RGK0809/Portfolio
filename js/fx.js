@@ -57,6 +57,52 @@ function traceWave(cv, traces, reduced, px = 70) {
 
 // ---------------------------------------------------------------- research-card visuals
 const VIZ = {
+  // fNIRS block design: HbO rises during task blocks, HbR dips slightly; cardiac ripple on top
+  fnirs(g, s) {
+    const W = s.W, H = s.H, padL = 46, padR = 18, padT = 30, padB = 30, pw = W - padL - padR, ph = H - padT - padB, span = 40, t0 = s.t * 2.4;
+    const m = tt => ((tt % 25) + 25) % 25;
+    const hrf = tt => { const k = m(tt); return (1 - Math.exp(-Math.min(k, 10) / 2.6)) * (k > 10 ? Math.exp(-(k - 10) / 3.8) : 1); };
+    for (let x = 0; x < pw; x += 2) { const tt = t0 - span + span * x / pw; if (m(tt) < 10) { g.fillStyle = 'rgba(17,17,17,0.055)'; g.fillRect(padL + x, padT, 2, ph); } }
+    g.strokeStyle = 'rgba(17,17,17,0.12)'; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, padT + ph * 0.55); g.lineTo(W - padR, padT + ph * 0.55); g.stroke();
+    g.font = '500 10px "IBM Plex Mono", monospace'; g.fillStyle = '#6b6b67';
+    g.fillText('ΔHb (µM)', 8, padT + 4); g.fillText('TIME', padL + pw / 2 - 12, H - 10); g.fillText('▮ TASK', W - padR - 60, H - 10);
+    const line = (f, col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); for (let x = 0; x <= pw; x += 2) { const tt = t0 - span + span * x / pw, y = padT + ph * 0.55 - f(tt) * ph * 0.42; x ? g.lineTo(padL + x, y) : g.moveTo(padL + x, y); } g.stroke(); };
+    line(tt => 0.85 * hrf(tt) + 0.07 * Math.sin(Math.PI * 2 * 1.1 * tt) + 0.05 * Math.sin(Math.PI * 2 * 0.1 * tt), '#d7372a', 2);
+    line(tt => -0.32 * hrf(tt) + 0.025 * Math.sin(Math.PI * 2 * 1.1 * tt + 1), '#2f4bff', 2);
+    g.fillStyle = '#d7372a'; g.fillText('HbO', W - padR - 34, padT + 12); g.fillStyle = '#2f4bff'; g.fillText('HbR', W - padR - 34, padT + 26);
+  },
+  // four Delsys channels with bursts at different phases of a movement cycle
+  emg(g, s) {
+    const W = s.W, H = s.H, padL = 54, names = ['VL', 'RF', 'TA', 'GM'], ph = [0.05, 0.85, 0.62, 0.42], rowH = (H - 36) / 4;
+    g.font = '500 10px "IBM Plex Mono", monospace';
+    names.forEach((nm, c) => {
+      const y0 = 22 + rowH * (c + 0.5);
+      g.strokeStyle = 'rgba(17,17,17,0.08)'; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, y0); g.lineTo(W - 12, y0); g.stroke();
+      g.fillStyle = c < 2 ? '#d7372a' : '#6b6b67'; g.fillText('EMG ' + nm, 8, y0 + 3);
+      g.strokeStyle = c < 2 ? '#d7372a' : '#111111'; g.lineWidth = 1; g.beginPath();
+      for (let x = padL; x <= W - 12; x += 2) {
+        const q = ((x - padL) / 260 - s.t * 0.8 + 100) % 1, env = bump(q, ph[c], 0.07);
+        const n = Math.sin(x * 1.7 + s.t * 53 + c * 3) * Math.sin(x * 0.61 - s.t * 31 + c) * (0.08 + env);
+        const y = y0 - n * rowH * 0.9; x === padL ? g.moveTo(x, y) : g.lineTo(x, y);
+      }
+      g.stroke();
+    });
+  },
+  // a Siemens-style ladder: rungs energise in sequence, current flows rail to coil
+  plc(g, s) {
+    const W = s.W, H = s.H, l = 36, r = W - 36, n = 5, top = 34, gap = (H - 64) / (n - 1), act = Math.floor(s.t * 1.1) % (n + 1);
+    g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.moveTo(l, 18); g.lineTo(l, H - 18); g.moveTo(r, 18); g.lineTo(r, H - 18); g.stroke();
+    g.font = '500 10px "IBM Plex Mono", monospace';
+    for (let i = 0; i < n; i++) {
+      const y = top + gap * i, on = i < act, col = on ? '#d7372a' : 'rgba(17,17,17,0.35)';
+      g.strokeStyle = col; g.lineWidth = on ? 2.4 : 1.4; g.beginPath(); g.moveTo(l, y); g.lineTo(r, y); g.stroke();
+      [0.22, 0.42].forEach((f, k) => { const x = l + (r - l) * f; g.fillStyle = '#f6f5f1'; g.fillRect(x - 10, y - 12, 20, 24); g.strokeStyle = col; g.beginPath(); g.moveTo(x - 7, y - 11); g.lineTo(x - 7, y + 11); g.moveTo(x + 7, y - 11); g.lineTo(x + 7, y + 11); g.stroke(); g.fillStyle = '#6b6b67'; g.fillText('I0.' + (i * 2 + k), x - 14, y - 16); });
+      const cx = l + (r - l) * 0.82; g.fillStyle = '#f6f5f1'; g.beginPath(); g.arc(cx, y, 12, 0, TAU); g.fill(); g.strokeStyle = col; g.beginPath(); g.arc(cx, y, 11, 0, TAU); g.stroke();
+      if (on) { g.fillStyle = '#d7372a'; g.beginPath(); g.arc(cx, y, 5, 0, TAU); g.fill(); }
+      g.fillStyle = '#6b6b67'; g.fillText('Q0.' + i, cx - 12, y - 16);
+      if (i === act - 1) for (let k = 0; k < 4; k++) { const x = l + ((s.t * 220 + k * 60) % (r - l)); g.fillStyle = 'rgba(215,55,42,0.9)'; g.beginPath(); g.arc(x, y, 3, 0, TAU); g.fill(); }
+    }
+  },
   // raw EMG -> rectified, filtered envelope; EEG alpha underneath
   signal(g, s) {
     const W = s.W, H = s.H, t = s.t, rows = [0.22, 0.52, 0.8];
@@ -224,15 +270,10 @@ export function initFx({ $, $$, lenis, reduced, fine, hasGsap }) {
       G.fromTo(b, { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.7, ease: 'power3.inOut' });
     }, 2400);
   }
-  const heroImg = $('.hero-portrait img'), heroTitle = $('.hero-title');
-  if (fine && !reduced && G && heroImg) {
-    const ix = G.quickTo(heroImg, 'x', { duration: 1.2, ease: 'power3' }), iy = G.quickTo(heroImg, 'y', { duration: 1.2, ease: 'power3' });
-    const tx = G.quickTo(heroTitle, 'x', { duration: 1.4, ease: 'power3' });
-    addEventListener('pointermove', e => {
-      if (scrollY > innerHeight) return;
-      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
-      ix(-nx * 26); iy(-ny * 16); tx(nx * 16);
-    }, { passive: true });
+  const heroLines = $$('.hero-title .line');
+  if (fine && !reduced && G && heroLines.length === 2) {
+    const a = G.quickTo(heroLines[0], 'x', { duration: 1.4, ease: 'power3' }), b = G.quickTo(heroLines[1], 'x', { duration: 1.4, ease: 'power3' });
+    addEventListener('pointermove', e => { if (scrollY > innerHeight) return; const nx = e.clientX / innerWidth - 0.5; a(nx * -34); b(nx * 34); }, { passive: true });
   }
 
   // ---- live traces in the hero and behind the contact headline
@@ -244,19 +285,22 @@ export function initFx({ $, $$, lenis, reduced, fine, hasGsap }) {
   // ---- research-card visuals
   $$('.card-viz').forEach(cv => { const f = VIZ[cv.dataset.viz]; if (f) liveCanvas(cv, f, reduced); });
 
-  // ---- experience: the card nearest the centre comes forward
-  const expCards = $$('.exp-card');
-  if (expCards.length && G && !reduced) {
-    let on = false; watch($('.experience'), v => { on = v; }, '0px');
+  // ---- focus: the project panel / experience card nearest the centre comes forward
+  const focus = (els, box, axis, amt) => {
+    if (!els.length || !G || reduced || !box) return;
+    let on = false; watch(box, v => { on = v; }, '0px');
     G.ticker.add(() => {
-      if (!on || innerWidth < 901) return;
-      const c = innerWidth / 2;
-      expCards.forEach(el => {
-        const r = el.getBoundingClientRect(), d = Math.min(1, Math.abs(r.left + r.width / 2 - c) / (innerWidth * 0.55));
-        G.set(el, { scale: 1 - d * 0.08, y: d * 26, opacity: 1 - d * 0.4 });
+      if (!on || (axis === 'x' && innerWidth < 901)) return;
+      const c = axis === 'x' ? innerWidth / 2 : innerHeight / 2, span = axis === 'x' ? innerWidth * 0.62 : innerHeight * 0.75;
+      els.forEach(el => {
+        const r = el.getBoundingClientRect(), mid = axis === 'x' ? r.left + r.width / 2 : r.top + r.height / 2, off = (mid - c) / span, d = Math.min(1, Math.abs(off));
+        G.set(el, { scale: 1 - d * amt.s, opacity: 1 - d * amt.o });
+        if (amt.inner) { const m = el.querySelector(amt.inner); if (m) G.set(m, { x: -off * 60 }); }
       });
     });
-  }
+  };
+  focus($$('.proj'), $('.work'), 'x', { s: 0.08, o: 0.45, inner: '.proj-media canvas' });
+  focus($$('.exp-card'), $('.experience'), 'y', { s: 0.05, o: 0.5 });
 
   // ---- tools: chips fly in from scattered positions and snap into place with the scroll
   if (G && !reduced) $$('.chips').forEach(group => {

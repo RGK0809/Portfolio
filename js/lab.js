@@ -45,7 +45,9 @@ export const SCAN_A = [0.25, 0.42], SCAN_B = [0.58, 0.75];
 
 // ---------------------------------------------------------------- anatomical brain (built once, vertex-coloured)
 const GYRUS = new THREE.Color(0xe7b9ad), SULCUS = new THREE.Color(0x8a4744), DEEP = new THREE.Color(0x5c2a29);
-function cortexGeometry(detail) {
+const GEO_CACHE = {};   // the hero and the lab share the same brain geometry
+export function cortexGeometry(detail) {
+  if (GEO_CACHE['c' + detail]) return GEO_CACHE['c' + detail];
   let g = new THREE.IcosahedronGeometry(1, detail);
   g.deleteAttribute('normal'); g.deleteAttribute('uv');
   g = mergeVertices(g);
@@ -83,9 +85,11 @@ function cortexGeometry(detail) {
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
+  GEO_CACHE['c' + detail] = g;
   return g;
 }
-function cerebellumGeometry(detail) {
+export function cerebellumGeometry(detail) {
+  if (GEO_CACHE['b' + detail]) return GEO_CACHE['b' + detail];
   let g = new THREE.IcosahedronGeometry(1, detail);
   g.deleteAttribute('normal'); g.deleteAttribute('uv');
   g = mergeVertices(g);
@@ -101,6 +105,7 @@ function cerebellumGeometry(detail) {
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
+  GEO_CACHE['b' + detail] = g;
   return g;
 }
 // point on a surface nearest to each direction, with a smoothed outward normal

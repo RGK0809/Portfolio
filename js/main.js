@@ -1,6 +1,7 @@
-import { initLab, SCAN_A, SCAN_B } from './lab.js?v=37';
-import { initScope } from './scope.js?v=37';
-import { initFx } from './fx.js?v=37';
+import { initLab, SCAN_A, SCAN_B } from './lab.js?v=38';
+import { initScope } from './scope.js?v=38';
+import { initFx } from './fx.js?v=38';
+import { initHero3D } from './hero3d.js?v=38';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -59,9 +60,24 @@ const scrollTo = target => {
   else if (target === 0) window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   else $(target)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
 };
+// section changes: a black curtain carries the section name across, like a page transition
+const curtain = $('.curtain'), curtainLabel = $('.curtain-label');
+const NAMES = { '#top': 'Home', '#about': 'About', '#work': 'Projects', '#lab': 'The lab', '#experience': 'Experience', '#contact': 'Contact' };
+const goTo = id => {
+  const target = id === '#top' ? 0 : id;
+  if (!curtain || !hasGsap || reduced || !lenis) return scrollTo(target);
+  curtainLabel.textContent = NAMES[id] || '';
+  gsap.timeline()
+    .set(curtain, { display: 'flex', clipPath: 'inset(100% 0% 0% 0%)' })
+    .to(curtain, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'expo.inOut' })
+    .fromTo(curtainLabel, { yPercent: 110 }, { yPercent: 0, duration: 0.55, ease: 'expo.out' }, '-=0.2')
+    .add(() => { lenis.scrollTo(target, { immediate: true, force: true }); ScrollTrigger.update(); })
+    .to(curtain, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.7, ease: 'expo.inOut' }, '+=0.15')
+    .set(curtain, { display: 'none' });
+};
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href'); if (id.length < 2 || !$(id)) return;
-  e.preventDefault(); closeMenu(); scrollTo(id === '#top' ? 0 : id);
+  e.preventDefault(); closeMenu(); goTo(id);
 }));
 
 // ------------------------------------------------------------ menu (mobile)
@@ -157,13 +173,13 @@ if (hasGsap) {
     });
     setLab(labST.progress);
     const zoneST = ScrollTrigger.create({ trigger: labSec.parentElement, start: 'top 44px', end: 'bottom 44px', onToggle: st => { zones.lab = st.isActive; applyZone(); } });
-    // appointments: horizontal track
-    const track = $('#expTrack'), bar = $('#expProgress');
+    // projects: pinned horizontal gallery (earlier in the page than the lab, so it refreshes first)
+    const track = $('#workTrack'), bar = $('#workBar'), idx = $('#workIdx'), nProj = $$('.proj').length;
     const dist = () => Math.max(0, track.scrollWidth - window.innerWidth);
     const tween = gsap.to(track, {
       x: () => -dist(), ease: 'none',
-      scrollTrigger: { trigger: '.experience', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true, refreshPriority: 1,
-        onUpdate: s => { bar.style.transform = `scaleX(${s.progress.toFixed(4)})`; } },
+      scrollTrigger: { trigger: '.work', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: 0.8, invalidateOnRefresh: true, refreshPriority: 3,
+        onUpdate: s => { bar.style.transform = 'scaleX(' + s.progress.toFixed(4) + ')'; if (idx) idx.textContent = '0' + Math.min(nProj, 1 + Math.floor(s.progress * nProj * 0.999)); } },
     });
     ScrollTrigger.sort();
     return () => { isDesk = false; zones.lab = false; zoneST.kill(); labST.kill(); tween.scrollTrigger?.kill(); tween.kill(); gsap.set(track, { clearProps: 'transform' }); };
@@ -183,21 +199,45 @@ function intro() {
   lenis?.start();
   document.body.classList.add('ready');
   if (!hasGsap || reduced) return;
-  const img = $('.hero-portrait img');
   gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .fromTo(img, { clipPath: 'inset(0% 0% 0% 100%)', scale: 1.22 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1.06, duration: 1.8, ease: 'expo.inOut', onComplete: () => gsap.set(img, { clearProps: 'clipPath' }) }, 0)
+    .fromTo('.hero-3d', { opacity: 0, scale: 0.84 }, { opacity: 1, scale: 1, duration: 2.4, ease: 'expo.out' }, 0)
     .from('.hero-title .ch', { yPercent: 118, rotate: 12, opacity: 0, duration: 1.25, stagger: 0.035 }, 0.15)
     .from('.reveal-up', { y: 26, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.5)
     .from('.header > *', { y: -16, opacity: 0, duration: 1, stagger: 0.06 }, 0.3);
 }
-intro();   // no loading screen: the page just comes in
+// ------------------------------------------------------------ preloader: name + bar while the 3D brain is built, then a wipe into the hero
+let hero3d = null;
+function boot() {
+  const pre = $('#preload');
+  const startHero = () => { try { hero3d = initHero3D($('#hero3d'), { reduced }); } catch (e) { console.warn('hero 3D unavailable', e); } };
+  if (!pre || !hasGsap || reduced) { startHero(); pre?.remove(); intro(); return; }
+  const bar = $('#plBar');
+  gsap.from('.pl-l', { yPercent: 110, duration: 1, stagger: 0.1, ease: 'expo.out' });
+  gsap.from('.pl-note span', { opacity: 0, y: 10, duration: 0.8, stagger: 0.08, delay: 0.3 });
+  gsap.to(bar, { scaleX: 0.55, duration: 0.8, ease: 'power2.out' });
+  setTimeout(() => {
+    startHero();
+    gsap.timeline()
+      .to(bar, { scaleX: 1, duration: 0.6, ease: 'power2.inOut' })
+      .to('.pl-l', { yPercent: -110, duration: 0.6, stagger: 0.06, ease: 'power3.in' }, '+=0.1')
+      .to('.pl-note, .pl-bar', { opacity: 0, duration: 0.3 }, '<')
+      .to(pre, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: 'expo.inOut', onStart: intro, onComplete: () => pre.remove() }, '-=0.15');
+  }, 900);
+}
+boot();
 
 // ------------------------------------------------------------ scroll-driven motion
 if (hasGsap) {
   if (!reduced) {
     // hero drifts apart as you leave it
-    gsap.to('.hero-portrait', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-    gsap.to('.hero-inner', { yPercent: -10, opacity: 0.15, ease: 'none', scrollTrigger: { trigger: '.hero', start: '20% top', end: 'bottom top', scrub: true } });
+    ScrollTrigger.create({ trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true, onUpdate: st => hero3d?.setProgress(st.progress) });
+    gsap.to('.hero-title .line:first-child', { xPercent: -18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-title .line:last-child', { xPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.hero-ui', { y: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '10% top', end: '60% top', scrub: true } });
+    // about: the photo opens from a small frame to full width as you scroll
+    gsap.fromTo('.about-photo', { clipPath: 'inset(16% 31% 16% 31% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '.about-photo', start: 'top 90%', end: 'center 50%', scrub: true } });
+    gsap.fromTo('.about-photo img', { scale: 1.35 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.about-photo', start: 'top bottom', end: 'bottom top', scrub: true } });
+    gsap.from('.facts > div', { y: 40, opacity: 0, duration: 1.1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.facts', start: 'top 88%' } });
 
     // section labels and headings
     $$('.label').forEach(el => gsap.from(el, { x: -24, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
@@ -242,8 +282,11 @@ if (hasGsap) {
   });
 
   // header + cursor switch to paper colours over the black contact sheet
-  $$('[data-theme="dark"]').forEach(sec => ScrollTrigger.create({
-    trigger: sec, start: 'top 44px', end: 'bottom 44px', onToggle: st => { zones.contact = st.isActive; applyZone(); } }));
+  const darkOn = [];
+  $$('[data-theme="dark"]').forEach((sec, i) => {
+    const el = sec.parentElement.classList.contains('pin-spacer') ? sec.parentElement : sec;   // include pinned distance
+    ScrollTrigger.create({ trigger: el, start: 'top 44px', end: 'bottom 44px', onToggle: st => { darkOn[i] = st.isActive; zones.contact = darkOn.some(Boolean); applyZone(); } });
+  });
 
   // active nav item
   $$('.nav a').forEach(a => {
