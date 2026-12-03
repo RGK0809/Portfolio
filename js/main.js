@@ -1,11 +1,12 @@
-import { initLab, SCAN_A, SCAN_B } from './lab.js?v=39';
-import { initScope } from './scope.js?v=39';
-import { initFx } from './fx.js?v=39';
-import { initFace } from './face.js?v=39';
+import { initLab, SCAN_A, SCAN_B } from './lab.js?v=40';
+import { initScope } from './scope.js?v=40';
+import { initFx } from './fx.js?v=40';
+import { initFace } from './face.js?v=40';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Motion stays on even when the OS asks to reduce it (Windows 'Animation effects' off): the owner wants a fully animated site.
+const reduced = false;
 const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 const hasGsap = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -163,6 +164,14 @@ const onHud = h => {
 
 // ------------------------------------------------------------ pins FIRST (later triggers measure after the spacers)
 if (hasGsap) {
+  // kinetic type: pinned at every width; three giant lines cross the screen in opposite directions
+  const kin = $('.kinetic');
+  if (kin) {
+    const lines = $$('.kin-line');
+    const ktl = gsap.timeline({ scrollTrigger: { trigger: kin, start: 'top top', end: '+=170%', pin: true, scrub: 0.6, refreshPriority: 4 } });
+    lines.forEach(l => { const d = +l.dataset.dir || 1; ktl.fromTo(l, { xPercent: d * 38 }, { xPercent: -d * 38, ease: 'none', duration: 1 }, 0); });
+    lines.forEach((l, i) => ktl.fromTo(l.querySelector('em'), { opacity: 0.12 }, { opacity: 1, ease: 'none', duration: 0.25 }, 0.15 + i * 0.22));
+  }
   const mm = gsap.matchMedia();
   mm.add('(min-width: 901px)', () => {
     // lab: pinned; three chapters — cortex, gait, circuit
@@ -235,8 +244,6 @@ if (hasGsap) {
     gsap.to('.hero-title .line:last-child', { xPercent: 18, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     gsap.to('.hero-ui', { y: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '10% top', end: '60% top', scrub: true } });
     // about: the photo opens from a small frame to full width as you scroll
-    gsap.fromTo('.about-photo', { clipPath: 'inset(16% 31% 16% 31% round 28px)' }, { clipPath: 'inset(0% 0% 0% 0% round 0px)', ease: 'none', scrollTrigger: { trigger: '.about-photo', start: 'top 90%', end: 'center 50%', scrub: true } });
-    gsap.fromTo('.about-photo img', { scale: 1.35 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.about-photo', start: 'top bottom', end: 'bottom top', scrub: true } });
     gsap.from('.facts > div', { y: 40, opacity: 0, duration: 1.1, stagger: 0.08, ease: 'expo.out', scrollTrigger: { trigger: '.facts', start: 'top 88%' } });
 
     // section labels and headings
@@ -313,12 +320,12 @@ if (!reduced && rows.length) {
   document.fonts?.ready.then(measure);
   let vel = 0, boost = 0, on = false, last = performance.now();
   lenis?.on('scroll', e => { vel = e.velocity; });
-  new IntersectionObserver(([en]) => { on = en.isIntersecting; }).observe($('.marquee'));
+  rows.forEach(r => { r.on = false; new IntersectionObserver(([en]) => { r.on = en.isIntersecting; }).observe(r.inner.parentElement); });
   const loop = now => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     boost += (Math.min(Math.abs(vel), 30) - boost) * 0.06; vel *= 0.9;
-    if (on) rows.forEach(r => {
-      if (!r.half) return;
+    rows.forEach(r => {
+      if (!r.on || !r.half) return;
       r.x -= r.dir * (42 + boost * 5) * dt;
       if (r.x <= -r.half) r.x += r.half;
       if (r.x > 0) r.x -= r.half;

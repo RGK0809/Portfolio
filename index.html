@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=39">
+  <link rel="stylesheet" href="css/style.css?v=40">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -57,22 +57,23 @@
   </div>
 
   <main>
-    <!-- hero: interactive 3D brain -->
+    <!-- hero: name on the left, the portrait that follows the cursor on the right -->
     <section class="hero" id="top" data-theme="dark">
-      <h1 class="hero-title" aria-label="Karthikeya Ramisetti">
-        <span class="line"><span class="li">Karthikeya</span></span>
-        <span class="line"><span class="li">Ramisetti<span class="accent">.</span></span></span>
-      </h1>
-      <div class="hero-face"><div class="hero-face-in"><div class="hero-face-tilt" id="heroFace"><img src="assets/portrait.jpg" alt="Portrait of Karthikeya Ramisetti" width="1400" height="1400"></div></div></div>
-      <div class="wrap hero-ui">
-        <div class="hero-copy">
+      <div class="hero-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="wrap hero-grid2">
+        <div class="hero-left">
           <p class="hero-eyebrow reveal-up"><span class="live-dot"></span> Project Assistant at IISc <span class="sep">/</span> <span class="rot"><span>Biosignal processing</span><span>Motion capture</span><span>Embedded systems</span><span>Machine learning</span></span></p>
+          <h1 class="hero-title" aria-label="Karthikeya Ramisetti">
+            <span class="line"><span class="li">Karthikeya</span></span>
+            <span class="line"><span class="li">Ramisetti<span class="accent">.</span></span></span>
+          </h1>
           <p class="hero-lead reveal-up">I work on biomedical signal processing (EMG, EEG and fNIRS), human motion capture and the embedded hardware behind them, in Dr. S. N. Omkar's group at IISc Bengaluru.</p>
+          <div class="hero-cta reveal-up">
+            <a href="#work" class="btn btn-light">View projects <i>→</i></a>
+            <a href="assets/Karthikeya_Ramisetti_Resume.pdf" class="btn btn-ghost" download>Download CV</a>
+          </div>
         </div>
-        <div class="hero-cta reveal-up">
-          <a href="#work" class="btn btn-light">View projects <i>→</i></a>
-          <a href="assets/Karthikeya_Ramisetti_Resume.pdf" class="btn btn-ghost" download>Download CV</a>
-        </div>
+        <div class="hero-face"><div class="hero-face-in"><div class="hero-face-tilt" id="heroFace"><img src="assets/portrait.jpg" alt="Portrait of Karthikeya Ramisetti" width="1400" height="1400"></div></div></div>
       </div>
       <p class="hero-hint reveal-up">Move your cursor, I'll follow it <span>↓ scroll</span></p>
     </section>
@@ -83,10 +84,6 @@
         <p class="label">About</p>
         <p class="statement" data-fill>I'm an electronics and instrumentation engineer. Most of my work sits where hardware meets the human body: recording muscle and brain signals, cleaning them up, and turning them into numbers a researcher can trust.</p>
       </div>
-      <figure class="about-photo">
-        <img src="assets/portrait.jpg" alt="Karthikeya Ramisetti" width="1400" height="1400" loading="lazy">
-        <figcaption><span>Karthikeya Ramisetti</span><span>Project Assistant, IISc Bengaluru</span></figcaption>
-      </figure>
       <div class="wrap">
         <div class="facts">
           <div><span>Focus</span><b>Biosignals and biomechanics</b></div>
@@ -111,6 +108,15 @@
           <div class="stat"><span class="stat-num" data-count="40" data-suffix="+">0</span><span class="stat-l">papers I read for it</span></div>
           <div class="stat"><span class="stat-num" data-count="3">0</span><span class="stat-l">institutes I've done research at</span></div>
         </div>
+      </div>
+    </section>
+
+    <!-- kinetic type: three lines cross the screen while the section is pinned -->
+    <section class="kinetic" aria-label="What I do">
+      <div class="kin-pin">
+        <p class="kin-line" data-dir="-1"><span>I record</span> <em class="k-red">the body</em></p>
+        <p class="kin-line" data-dir="1"><span>I decode</span> <em class="k-blue">the signal</em></p>
+        <p class="kin-line" data-dir="-1"><span>I build</span> <em class="k-yellow">the hardware</em></p>
       </div>
     </section>
 
@@ -392,6 +398,9 @@
     <!-- contact -->
     <section class="contact" id="contact" data-theme="dark">
       <canvas class="contact-wave" id="contactWave" aria-hidden="true"></canvas>
+      <div class="marquee talk" aria-hidden="true">
+        <div class="mq-row" data-dir="1"><div class="mq-inner"><span>Let's work together</span><i>✺</i><span class="o">PhD positions</span><i>✺</i><span>Research roles</span><i>✺</i><span class="o">Collaborations</span><i>✺</i></div></div>
+      </div>
       <div class="wrap">
         <p class="label">Contact</p>
         <h2 class="contact-title" data-split>Get in touch<span class="accent">.</span></h2>
@@ -418,6 +427,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script type="module" src="js/main.js?v=39"></script>
+  <script type="module" src="js/main.js?v=40"></script>
 </body>
 </html>

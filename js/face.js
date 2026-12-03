@@ -20,7 +20,7 @@ const FS = `
     uv -= uLook * w * vec2(0.0135, 0.009);                         // and the eyes follow it
     vec3 c = texture2D(uImg, uv).rgb;
     float l = 1.0 - smoothstep(0.0, 0.9, distance(vUv, vec2(0.5) + uLook * vec2(0.32, 0.24)));
-    c *= 0.88 + 0.24 * l;                                           // soft key light on the side of the cursor
+    c *= 0.98 + 0.12 * l;                                           // soft key light on the side of the cursor
     gl_FragColor = vec4(c, 1.0);
   }`;
 

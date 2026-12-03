@@ -14,7 +14,7 @@ const bump = (x, c, w) => { let d = Math.abs(x - c); d = Math.min(d, 1 - d); ret
 
 export function initScope(canvas, nameEl, unitEl) {
   const ctx = canvas.getContext('2d');
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = false;   // motion stays on (see main.js)
   const PX_PER_S = 120, LABEL_W = 62, GAP = 22;
   let cols = new Uint8Array(0);
   let W = 0, H = 0, dpr = 1, plotW = 0, bufs = [], head = 0, simT = 0, mode = 0, visible = false, last = performance.now();

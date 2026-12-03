@@ -332,7 +332,7 @@ function buildChip(capMat) {
 
 export function initLab(container, opts = {}) {
   const isMobile = window.matchMedia('(max-width: 820px)').matches;
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduced = false;   // motion stays on (see main.js)
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); }
   catch (e) { return null; }

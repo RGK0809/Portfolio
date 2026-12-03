@@ -412,9 +412,7 @@ strong { font-weight: 600; }
   .hero-foot span { display: none; }
   .lab-hud { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
-}
+
 
 /* ==========================================================================
    Personal layer (overrides the display styles above):
@@ -691,7 +689,7 @@ a:hover .roll-in { transform: translateY(-100%); }
   .edu-list { padding-left: 34px; }
   .edu-list li::before { left: -31px; }
 }
-@media (prefers-reduced-motion: reduce) { .scan { display: none; } }
+
 
 /* ==========================================================================
    Award layer: preloader, section curtain, 3D brain hero, opening photo,
@@ -803,4 +801,56 @@ a:hover .roll-in { transform: translateY(-100%); }
   .hero-title .line:last-child { top: 58vh; }
   .hero-lead { display: none; }
   .focus .card { grid-template-columns: 1fr; min-height: 0; }
+}
+
+/* ==========================================================================
+   Hero in two columns (name readable, face clear), aurora, kinetic type,
+   contact marquee
+   ========================================================================== */
+.hero { display: flex; align-items: center; height: auto; min-height: 100vh; min-height: 100svh; }
+.hero-aurora { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.hero-aurora i { position: absolute; border-radius: 50%; filter: blur(90px); will-change: transform; }
+.hero-aurora i:nth-child(1) { width: 46vw; height: 46vw; left: -12vw; top: -16vw; background: #2f4bff; opacity: .3; animation: au1 16s ease-in-out infinite alternate; }
+.hero-aurora i:nth-child(2) { width: 36vw; height: 36vw; right: -10vw; top: 22vh; background: #d7372a; opacity: .32; animation: au2 19s ease-in-out infinite alternate; }
+.hero-aurora i:nth-child(3) { width: 30vw; height: 30vw; left: 28vw; bottom: -18vw; background: #7b5cff; opacity: .3; animation: au3 23s ease-in-out infinite alternate; }
+@keyframes au1 { to { transform: translate(22vw, 14vh) scale(1.2); } }
+@keyframes au2 { to { transform: translate(-18vw, -10vh) scale(.85); } }
+@keyframes au3 { to { transform: translate(14vw, -16vh) scale(1.25); } }
+.hero-grid2 { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: center; gap: clamp(30px, 4vw, 72px); padding: 120px 0 90px; }
+.hero-left { min-width: 0; }
+.hero-title { position: relative; inset: auto; z-index: auto; margin: 0 0 28px; pointer-events: auto; line-height: .9; }
+.hero-title .line:nth-child(n) { position: relative; left: auto; right: auto; top: auto; }
+.hero-title .line:nth-child(n) .li { font-size: clamp(56px, 7.6vw, 128px); letter-spacing: -.06em; color: #f6f5f1; -webkit-text-stroke: 0; }
+.hero-lead { max-width: 540px; margin-bottom: 32px; }
+.hero-face { --fs: min(36vw, 540px); position: relative; left: auto; top: auto; margin: 0; justify-self: end; width: var(--fs); height: var(--fs); }
+.hero-face-tilt { box-shadow: 0 50px 110px -40px rgba(0,0,0,.9), 0 0 0 1px rgba(246,245,241,.1), 0 0 140px -30px rgba(111,134,255,.4); }
+.hero-face-tilt::after { display: none; }
+.hero-hint { top: auto; bottom: 24px; z-index: 3; }
+.hero-eyebrow { flex-wrap: wrap; row-gap: 6px; white-space: nowrap; }
+
+/* kinetic type */
+.kinetic { position: relative; overflow: hidden; background: var(--paper); border-block: 1px solid var(--line-2); }
+.kin-pin { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.2vh; height: 100vh; min-height: 560px; }
+.kin-line { width: max-content; white-space: nowrap; font-family: var(--display); font-weight: 900; font-size: clamp(64px, 11vw, 200px); line-height: .98; letter-spacing: -.065em; color: var(--ink); will-change: transform; }
+.kin-line span { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+.kin-line em { font-style: normal; }
+.kin-line .k-red { color: var(--accent); }
+.kin-line .k-blue { color: var(--blue); }
+.kin-line .k-yellow { color: var(--amber); }
+
+/* contact marquee */
+.talk { margin: 0 0 clamp(50px, 7vw, 100px); }
+.talk .mq-row { padding: 0; border: 0; background: none; color: var(--paper); }
+.talk .mq-inner { align-items: center; gap: clamp(24px, 3vw, 48px); padding-right: clamp(24px, 3vw, 48px); }
+.talk .mq-inner span { font-family: var(--display); font-weight: 900; font-variation-settings: normal; text-transform: none; font-size: clamp(64px, 10vw, 180px); line-height: 1.02; letter-spacing: -.06em; color: var(--paper); }
+.talk .mq-inner span.o { color: transparent; -webkit-text-stroke: 1.5px rgba(246,245,241,.75); }
+.talk .mq-inner i { font-style: normal; font-size: clamp(28px, 4vw, 64px); color: var(--accent); }
+
+@media (max-width: 900px) {
+  .hero-grid2 { grid-template-columns: 1fr; gap: 28px; padding: 96px 0 70px; }
+  .hero-face { --fs: min(78vw, 380px); order: -1; justify-self: center; }
+  .hero-title .line:nth-child(n) .li { font-size: 15vw; }
+  .hero-lead { display: block; }
+  .kin-line { font-size: 15vw; }
+  .kin-line span { -webkit-text-stroke-width: 1.5px; }
 }
