@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=36">
+  <link rel="stylesheet" href="css/style.css?v=37">
   <script type="importmap">
     { "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -24,6 +24,8 @@
   </script>
 </head>
 <body>
+  <div class="progress" aria-hidden="true"><i></i></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-label"></span></div>
   <header class="header" id="header">
     <a href="#top" class="brand" aria-label="Back to top">Karthikeya R<span class="accent">.</span></a>
     <nav class="nav" aria-label="Primary">
@@ -53,10 +55,11 @@
     <section class="hero" id="top" data-theme="dark">
       <div class="hero-portrait">
         <img src="assets/portrait.jpg" alt="Portrait of Karthikeya Ramisetti" width="1400" height="1400">
+        <span class="scan" aria-hidden="true"></span>
       </div>
       <canvas class="hero-wave" id="heroWave" aria-hidden="true"></canvas>
       <div class="wrap hero-inner">
-        <p class="hero-eyebrow reveal-up"><span class="live-dot"></span> Project Assistant, Indian Institute of Science</p>
+        <p class="hero-eyebrow reveal-up"><span class="live-dot"></span> Project Assistant at IISc <span class="sep">/</span> <span class="rot"><span>Biosignal processing</span><span>Motion capture</span><span>Embedded systems</span><span>Machine learning</span></span></p>
         <h1 class="hero-title" aria-label="Karthikeya Ramisetti">
           <span class="line"><span class="li">Karthikeya</span></span>
           <span class="line"><span class="li">Ramisetti<span class="accent">.</span></span></span>
@@ -100,6 +103,12 @@
       </div>
     </section>
 
+    <!-- methods ticker -->
+    <div class="marquee ticker" aria-hidden="true">
+      <div class="mq-row" data-dir="1"><div class="mq-inner"><span>EMG</span><i>●</i><span class="o">EEG</span><i>●</i><span>fNIRS</span><i>●</i><span class="o">Motion capture</span><i>●</i><span>Signal processing</span><i>●</i><span class="o">Gait analysis</span><i>●</i></div></div>
+      <div class="mq-row" data-dir="-1"><div class="mq-inner"><span>Embedded systems</span><i>●</i><span class="o">ESP32</span><i>●</i><span>Machine learning</span><i>●</i><span class="o">OptiTrack</span><i>●</i><span>Delsys</span><i>●</i><span class="o">Python</span><i>●</i></div></div>
+    </div>
+
     <!-- research areas -->
     <section class="section focus" id="focus">
       <div class="wrap">
@@ -114,6 +123,7 @@
             <p>Recording and analysing EMG, EEG and fNIRS. Filtering, removing artifacts with ICA and wavelets, extracting features and checking that they hold up.</p>
             <ul class="tags"><li>Delsys EMG</li><li>MNE-Python</li><li>SciPy</li><li>MATLAB</li></ul>
           </div>
+          <canvas class="card-viz" data-viz="signal" aria-hidden="true"></canvas>
         </article>
         <article class="card ink" style="--i:1">
           <span class="card-num">02</span>
@@ -122,6 +132,7 @@
             <p>Calibrating OptiTrack cameras, placing marker sets, building skeletons, filling gaps in marker trajectories, and getting gait events and joint angles out the other end.</p>
             <ul class="tags"><li>OptiTrack Motive</li><li>Mokka</li><li>C3D</li><li>Gait analysis</li></ul>
           </div>
+          <canvas class="card-viz" data-viz="gait" aria-hidden="true"></canvas>
         </article>
         <article class="card grey" style="--i:2">
           <span class="card-num">03</span>
@@ -130,14 +141,16 @@
             <p>Machine-learning and computer-vision models, plus the small tools that turn raw lab recordings into results someone else can reproduce.</p>
             <ul class="tags"><li>Python</li><li>OpenCV</li><li>Machine learning</li></ul>
           </div>
+          <canvas class="card-viz" data-viz="net" aria-hidden="true"></canvas>
         </article>
-        <article class="card" style="--i:3">
+        <article class="card ink" style="--i:3">
           <span class="card-num">04</span>
           <div class="card-text">
             <h3>Embedded systems and automation</h3>
             <p>ESP32 and ESP8266 sensor nodes with live cloud dashboards, Siemens PLC ladder logic, SCADA screens and PCB design.</p>
             <ul class="tags"><li>ESP32</li><li>MQTT</li><li>Siemens PLC</li><li>TIA Portal</li></ul>
           </div>
+          <canvas class="card-viz" data-viz="pcb" aria-hidden="true"></canvas>
         </article>
       </div>
     </section>
@@ -150,35 +163,35 @@
           <h2 class="h2" data-split>Selected projects</h2>
         </div>
         <ul class="work-list">
-          <li class="work-row">
+          <li class="work-row" data-cursor="View">
             <span class="wr-n">01</span>
             <div class="wr-main"><h3 class="wr-t">fNIRS pipeline for the Muse S</h3>
               <div class="wr-more"><p>Pulls HbO and HbR out of the Muse S (Athena) headband. Wavelet and ICA artifact rejection, TDDR, the modified Beer-Lambert law, and SNR checks at the end. I'm writing it up as a paper.</p>
               <div class="wr-kpi"><span><b>3,000+</b> lines of Python</span><span><b>40+</b> papers reviewed</span></div></div></div>
             <span class="wr-m">IISc, 2025–26</span>
           </li>
-          <li class="work-row">
+          <li class="work-row" data-cursor="View">
             <span class="wr-n">02</span>
             <div class="wr-main"><h3 class="wr-t">Human motion analysis</h3>
               <div class="wr-more"><p>Optical motion capture in OptiTrack Motive: calibration, marker sets, skeleton models, gap filling, C3D export, and gait events in Mokka.</p>
               <div class="wr-kpi"><span><b>C3D</b> export</span><span><b>Gait</b> and joint kinematics</span></div></div></div>
             <span class="wr-m">IISc, 2025–26</span>
           </li>
-          <li class="work-row">
+          <li class="work-row" data-cursor="View">
             <span class="wr-n">03</span>
             <div class="wr-main"><h3 class="wr-t">EMG muscle activation</h3>
               <div class="wr-more"><p>Recording muscle activity on a Delsys EMG system and writing the signal processing that characterises how muscles activate.</p>
               <div class="wr-kpi"><span><b>Delsys</b> EMG</span><span><b>Ongoing</b> at IISc</span></div></div></div>
             <span class="wr-m">IISc, now</span>
           </li>
-          <li class="work-row">
+          <li class="work-row" data-cursor="View">
             <span class="wr-n">04</span>
             <div class="wr-main"><h3 class="wr-t">IoT home and lab automation</h3>
               <div class="wr-more"><p>ESP32 and ESP8266 prototypes sending temperature, motion, light and power readings to cloud dashboards over MQTT and Blynk, with over-the-air updates.</p>
               <div class="wr-kpi"><span><b>&lt;2 s</b> to the cloud</span><span><b>60%</b> less manual monitoring</span></div></div></div>
             <span class="wr-m">IIT Bhubaneswar, 2025</span>
           </li>
-          <li class="work-row">
+          <li class="work-row" data-cursor="View">
             <span class="wr-n">05</span>
             <div class="wr-main"><h3 class="wr-t">PLC automation and SCADA</h3>
               <div class="wr-more"><p>Siemens S7 ladder logic with interlocks and emergency stops, and SCADA HMI screens with alarms, trend logging and a data historian.</p>
@@ -324,11 +337,11 @@
         <p class="label">Toolbox</p>
         <h2 class="h2" data-split>Methods and tools</h2>
         <div class="skill-cols">
-          <div><h4>Programming</h4><p>Python, MATLAB and Simulink, embedded C/C++, SQL, Git</p></div>
-          <div><h4>Signals</h4><p>EMG, EEG, fNIRS, ICA, wavelet denoising, filter design, feature extraction</p></div>
-          <div><h4>Motion</h4><p>OptiTrack Motive, Mokka, C3D, gait analysis, joint kinematics</p></div>
-          <div><h4>AI and data</h4><p>Machine learning, computer vision, NumPy, SciPy, Pandas, OpenCV</p></div>
-          <div><h4>Hardware</h4><p>ESP32, Arduino, Raspberry Pi, MQTT, Siemens PLC, SCADA, AutoCAD Electrical</p></div>
+          <div><h4>Programming</h4><ul class="chips"><li>Python</li><li>MATLAB / Simulink</li><li>Embedded C/C++</li><li>SQL</li><li>Git</li></ul></div>
+          <div><h4>Signals</h4><ul class="chips"><li>EMG</li><li>EEG</li><li>fNIRS</li><li>ICA</li><li>Wavelet denoising</li><li>Filter design</li><li>Feature extraction</li></ul></div>
+          <div><h4>Motion</h4><ul class="chips"><li>OptiTrack Motive</li><li>Mokka</li><li>C3D</li><li>Gait analysis</li><li>Joint kinematics</li></ul></div>
+          <div><h4>AI and data</h4><ul class="chips"><li>Machine learning</li><li>Computer vision</li><li>NumPy</li><li>SciPy</li><li>Pandas</li><li>OpenCV</li></ul></div>
+          <div><h4>Hardware</h4><ul class="chips"><li>ESP32</li><li>Arduino</li><li>Raspberry Pi</li><li>MQTT</li><li>Siemens PLC</li><li>SCADA</li><li>AutoCAD Electrical</li></ul></div>
         </div>
       </div>
     </section>
@@ -355,6 +368,7 @@
 
     <!-- contact -->
     <section class="contact" id="contact" data-theme="dark">
+      <canvas class="contact-wave" id="contactWave" aria-hidden="true"></canvas>
       <div class="wrap">
         <p class="label">Contact</p>
         <h2 class="contact-title" data-split>Get in touch<span class="accent">.</span></h2>
@@ -381,6 +395,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script type="module" src="js/main.js?v=36"></script>
+  <script type="module" src="js/main.js?v=37"></script>
 </body>
 </html>

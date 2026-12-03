@@ -1,5 +1,6 @@
-import { initLab, SCAN_A, SCAN_B } from './lab.js?v=36';
-import { initScope } from './scope.js?v=36';
+import { initLab, SCAN_A, SCAN_B } from './lab.js?v=37';
+import { initScope } from './scope.js?v=37';
+import { initFx } from './fx.js?v=37';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -12,7 +13,8 @@ if (!location.hash) window.scrollTo(0, 0);
 if (hasGsap) gsap.registerPlugin(ScrollTrigger);
 
 // ------------------------------------------------------------ DOM prep (before any animation captures nodes)
-function splitWords(el, cls = 'w') {
+const charsInto = (parent, text) => [...text].forEach(c => { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; parent.appendChild(s); });
+function splitWords(el, cls = 'w', chars = false) {
   const walk = node => [...node.childNodes].forEach(ch => {
     if (ch.nodeType === 3) {
       const frag = document.createDocumentFragment();
@@ -20,16 +22,22 @@ function splitWords(el, cls = 'w') {
         if (!part) return;
         if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
         const o = document.createElement('span'); o.className = cls;
-        const i = document.createElement('span'); i.className = cls + 'i'; i.textContent = part;
+        const i = document.createElement('span'); i.className = cls + 'i';
+        if (chars) charsInto(i, part); else i.textContent = part;
         o.appendChild(i); frag.appendChild(o);
       });
       ch.replaceWith(frag);
-    } else if (ch.nodeType === 1) walk(ch);
+    } else if (ch.nodeType === 1) { if (chars && ch.classList.contains('accent')) { const t = ch.textContent; ch.textContent = ''; charsInto(ch, t); } else walk(ch); }
   });
   walk(el);
 }
-$$('[data-split]').forEach(el => splitWords(el));
+$$('[data-split]').forEach(el => splitWords(el, 'w', true));
 $$('[data-fill]').forEach(el => splitWords(el, 'f'));
+// hero name: one span per letter so it can build up letter by letter
+$$('.hero-title .li').forEach(li => [...li.childNodes].forEach(n => {
+  if (n.nodeType === 3) { const f = document.createDocumentFragment(); charsInto(f, n.textContent); n.replaceWith(f); }
+  else if (n.nodeType === 1) { const t = n.textContent; n.textContent = ''; charsInto(n, t); }
+}));
 
 const rows = $$('.mq-row').map(row => {
   const inner = row.querySelector('.mq-inner');
@@ -177,8 +185,8 @@ function intro() {
   if (!hasGsap || reduced) return;
   const img = $('.hero-portrait img');
   gsap.timeline({ defaults: { ease: 'expo.out' } })
-    .fromTo(img, { clipPath: 'inset(0% 0% 0% 100%)', scale: 1.18 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1, duration: 1.8, ease: 'expo.inOut', onComplete: () => gsap.set(img, { clearProps: 'clipPath' }) }, 0)
-    .from('.hero-title .li', { yPercent: 112, duration: 1.5, stagger: 0.1 }, 0.1)
+    .fromTo(img, { clipPath: 'inset(0% 0% 0% 100%)', scale: 1.22 }, { clipPath: 'inset(0% 0% 0% 0%)', scale: 1.06, duration: 1.8, ease: 'expo.inOut', onComplete: () => gsap.set(img, { clearProps: 'clipPath' }) }, 0)
+    .from('.hero-title .ch', { yPercent: 118, rotate: 12, opacity: 0, duration: 1.25, stagger: 0.035 }, 0.15)
     .from('.reveal-up', { y: 26, opacity: 0, duration: 1.2, stagger: 0.08 }, 0.5)
     .from('.header > *', { y: -16, opacity: 0, duration: 1, stagger: 0.06 }, 0.3);
 }
@@ -193,8 +201,8 @@ if (hasGsap) {
 
     // section labels and headings
     $$('.label').forEach(el => gsap.from(el, { x: -24, opacity: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%' } }));
-    $$('[data-split]').forEach(el => gsap.from(el.querySelectorAll('.wi'), {
-      yPercent: 112, duration: 1.3, stagger: 0.06, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 86%' } }));
+    $$('[data-split]').forEach(el => gsap.from(el.querySelectorAll('.ch'), {
+      yPercent: 115, rotate: 10, opacity: 0, duration: 1.1, stagger: 0.018, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 86%' } }));
 
     // abstract: words ink in as you read
     $$('[data-fill]').forEach(el => gsap.fromTo(el.querySelectorAll('.fi'), { opacity: 0.14 }, {
@@ -278,49 +286,8 @@ if (!reduced && rows.length) {
   requestAnimationFrame(loop);
 }
 
-// ------------------------------------------------------------ hero: a quiet live trace (EEG rhythm in blue, EMG bursts in red)
-(function heroWave() {
-  const cv = $('#heroWave'); if (!cv) return;
-  const g = cv.getContext('2d'), TAU = Math.PI * 2, PX = 70;   // px per second
-  let W = 0, H = 0, dpr = 1, emg = new Float32Array(0), eeg = new Float32Array(0), t = 0, on = true, last = performance.now(), acc = 0, nz = 0;
-  const sEMG = tt => { const ph = (tt % 2.6) / 2.6; const env = Math.exp(-Math.pow((ph - 0.35) / 0.06, 2)) + 0.55 * Math.exp(-Math.pow((ph - 0.78) / 0.045, 2)); return (Math.random() * 2 - 1) * (0.035 + env * 0.9); };
-  const sEEG = tt => { nz = nz * 0.95 + (Math.random() - 0.5) * 0.1; return 0.34 * Math.sin(TAU * 1.5 * tt) * (0.6 + 0.4 * Math.sin(tt * 0.45)) + 0.1 * Math.sin(TAU * 3.9 * tt + 1) + nz; };
-  const push = x => { t += 1 / PX; emg[x] = sEMG(t); eeg[x] = sEEG(t); };
-  function size() {
-    const r = cv.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
-    cv.width = W * dpr; cv.height = H * dpr;
-    emg = new Float32Array(W); eeg = new Float32Array(W);
-    for (let x = 0; x < W; x++) push(x);
-    draw();
-  }
-  function step(n) {
-    n = Math.min(n, W); if (n <= 0) return;
-    emg.copyWithin(0, n); eeg.copyWithin(0, n);
-    for (let x = W - n; x < W; x++) push(x);
-  }
-  function draw() {
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-    [[eeg, 0.4, 0.2, '126,146,255', 1.1], [emg, 0.64, 0.3, '232,74,60', 1.25]].forEach(([buf, yk, ak, rgb, lw]) => {
-      const gr = g.createLinearGradient(0, 0, W, 0);
-      gr.addColorStop(0, 'rgba(' + rgb + ',0)'); gr.addColorStop(0.3, 'rgba(' + rgb + ',0.45)'); gr.addColorStop(0.9, 'rgba(' + rgb + ',0.9)'); gr.addColorStop(1, 'rgba(' + rgb + ',1)');
-      g.strokeStyle = gr; g.lineWidth = lw; g.lineJoin = 'round'; g.beginPath();
-      for (let x = 0; x < W; x++) { const y = H * yk - buf[x] * H * ak; x ? g.lineTo(x, y) : g.moveTo(x, y); }
-      g.stroke();
-    });
-    g.fillStyle = '#e84a3c'; g.beginPath(); g.arc(W - 3, H * 0.64 - emg[W - 1] * H * 0.3, 2.6, 0, TAU); g.fill();
-  }
-  size(); window.addEventListener('resize', size);
-  new IntersectionObserver(([en]) => { on = en.isIntersecting; }).observe(cv);
-  if (reduced) return;
-  const loop = now => {
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (on && !document.hidden) { acc += dt * PX; const n = Math.floor(acc); acc -= n; step(n); draw(); }
-    requestAnimationFrame(loop);
-  };
-  requestAnimationFrame(loop);
-})();
+// ------------------------------------------------------------ page-wide motion layer
+try { initFx({ $, $$, lenis, reduced, fine, hasGsap }); } catch (e) { console.warn('fx unavailable', e); }
 
 // refresh trigger positions once fonts and images have settled
 if (hasGsap) {
